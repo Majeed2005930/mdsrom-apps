@@ -1,7 +1,8 @@
 name: Auto Sync MDSROM Apps
+
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -11,13 +12,23 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - run: python update.py
-      - run: |
+          python-version: "3.11"
+
+      - name: Run sync script
+        run: python update.py
+
+      - name: Commit and push apps.json
+        run: |
           git config user.name "MDSROM Bot"
           git config user.email "bot@mdsrom.local"
           git add apps.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update APKs" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto update APKs"
+            git push
+          fi
