@@ -1,26 +1,26 @@
 
 import json
 import urllib.request
-import urllib.error
-from urllib.parse import urljoin, quote
+from urllib.parse import urljoin
+from datetime import datetime, timezone
 
 INDEX_URL = "https://f-droid.org/repo/index-v2.json"
 REPO_BASE = "https://f-droid.org/repo/"
-USER_AGENT = "MDSROM-Global-Hub/1.0"
+USER_AGENT = "MDSROM-Global-Hub/2.0"
 
 def localized(value, fallback=""):
     if isinstance(value, str):
-        return value
+        return value.strip()
 
     if isinstance(value, dict):
         for lang in ("ar", "en-US", "en"):
             if lang in value:
-                result = localized(value[lang], fallback)
+                result = localized(value[lang], "")
                 if result:
                     return result
 
         for item in value.values():
-            result = localized(item, fallback)
+            result = localized(item, "")
             if result:
                 return result
 
@@ -33,26 +33,35 @@ def version_code(version):
     except (TypeError, ValueError):
         return 0
 
+def file_url(file_data):
+    if not isinstance(file_data, dict):
+        return ""
+
+    name = file_data.get("name", "")
+    if not isinstance(name, str) or not name:
+        return ""
+
+    if name.startswith(("https://", "http://")):
+        return name
+
+    return urljoin(REPO_BASE, name.lstrip("/"))
+
 def make_icon_url(icon):
-    if not icon:
+    if not isinstance(icon, dict):
         return ""
 
-    if isinstance(icon, dict):
-        icon = icon.get("name", "")
+    for lang in ("ar", "en-US", "en"):
+        entry = icon.get(lang)
+        url = file_url(entry)
+        if url:
+            return url
 
-    if not isinstance(icon, str) or not icon:
-        return ""
+    for entry in icon.values():
+        url = file_url(entry)
+        if url:
+            return url
 
-    if icon.startswith(("https://", "http://")):
-        return icon
-
-    if icon.startswith("/"):
-        return "https://f-droid.org" + icon
-
-    if "icons-" in icon:
-        return urljoin(REPO_BASE, icon)
-
-    return urljoin(REPO_BASE, "icons-640/" + quote(icon))
+    return ""
 
 def main():
     request = urllib.request.Request(
@@ -64,35 +73,26 @@ def main():
         }
     )
 
-    print("Downloading official F-Droid index...")
+    print("Downloading F-Droid Index V2...")
 
-    with urllib.request.urlopen(request, timeout=180) as response:
-        status = response.status
-        content_type = response.headers.get("Content-Type", "")
+    with urllib.request.urlopen(request, timeout=240) as response:
+        if response.status != 200:
+            raise RuntimeError("F-Droid HTTP error")
+
         raw = response.read()
 
-    if status != 200:
-        raise RuntimeError(f"HTTP error: {status}")
-
     if not raw:
-        raise RuntimeError("F-Droid returned an empty response")
-
-    if raw.lstrip().startswith(b"<"):
-        raise RuntimeError(
-            "Received HTML instead of JSON. Check the index URL."
-        )
+        raise RuntimeError("Empty F-Droid response")
 
     data = json.loads(raw.decode("utf-8-sig"))
-
     packages = data.get("packages")
 
     if not isinstance(packages, dict):
-        raise RuntimeError(
-            "Invalid F-Droid index: packages object not found"
-        )
+        raise RuntimeError("Invalid F-Droid packages data")
 
     apps = []
     skipped = 0
+    icons_found = 0
 
     for package_id, package_data in packages.items():
         try:
@@ -103,25 +103,30 @@ def main():
                 skipped += 1
                 continue
 
-            latest = max(
-                versions.values(),
-                key=version_code
-            )
+            valid_versions = [
+                v for v in versions.values()
+                if isinstance(v, dict) and version_code(v) > 0
+            ]
 
+            if not valid_versions:
+                skipped += 1
+                continue
+
+            latest = max(valid_versions, key=version_code)
             manifest = latest.get("manifest") or {}
             file_info = latest.get("file") or {}
 
             filename = file_info.get("name", "")
 
-            if not isinstance(filename, str):
+            if not isinstance(filename, str) or not filename.lower().endswith(".apk"):
                 skipped += 1
                 continue
 
-            if not filename.lower().endswith(".apk"):
+            apk_url = file_url(file_info)
+
+            if not apk_url:
                 skipped += 1
                 continue
-
-            apk_url = urljoin(REPO_BASE, filename.lstrip("/"))
 
             size_bytes = file_info.get("size", 0)
 
@@ -132,33 +137,39 @@ def main():
 
             categories = metadata.get("categories") or ["General"]
 
-            if not isinstance(categories, list) or not categories:
+            if not isinstance(categories, list):
                 categories = ["General"]
+
+            icon = make_icon_url(metadata.get("icon"))
+
+            if icon:
+                icons_found += 1
 
             app = {
                 "id": str(package_id),
-                "name": str(
-                    localized(metadata.get("name"), package_id)
+                "name": localized(
+                    metadata.get("name"), str(package_id)
                 ),
-                "summary": str(
-                    localized(metadata.get("summary"), "")
+                "summary": localized(
+                    metadata.get("summary"), ""
                 ),
-                "description": str(
-                    localized(metadata.get("description"), "")
+                "description": localized(
+                    metadata.get("description"), ""
                 ),
-                "cat": str(categories[0]),
+                "cat": str(categories[0]) if categories else "General",
                 "categories": categories,
                 "ver": str(manifest.get("versionName", "")),
                 "versionCode": version_code(latest),
                 "size": size_mb,
-                "icon": make_icon_url(metadata.get("icon")),
+                "icon": icon,
                 "apk": apk_url,
-                "source": "F-Droid"
+                "source": "F-Droid",
+                "added": metadata.get("added", 0),
+                "lastUpdated": metadata.get("lastUpdated", 0),
+                "license": metadata.get("license", ""),
+                "webSite": metadata.get("webSite", ""),
+                "sourceCode": metadata.get("sourceCode", "")
             }
-
-            if app["versionCode"] <= 0:
-                skipped += 1
-                continue
 
             apps.append(app)
 
@@ -167,17 +178,17 @@ def main():
             continue
 
     if not apps:
-        raise RuntimeError(
-            "No valid APK entries were extracted. "
-            "The old apps.json will not be replaced."
-        )
+        raise RuntimeError("No valid applications extracted")
 
-    apps.sort(key=lambda app: app["name"].lower())
+    apps.sort(key=lambda a: a["name"].lower())
 
     output = {
         "source": "F-Droid",
         "source_index": INDEX_URL,
+        "generated": datetime.now(timezone.utc).isoformat(),
         "count": len(apps),
+        "icons_count": icons_found,
+        "skipped": skipped,
         "apps": apps
     }
 
@@ -190,9 +201,11 @@ def main():
         )
 
     print("--------------------------------")
-    print(f"SUCCESS: {len(apps)} apps extracted")
-    print(f"SKIPPED: {skipped}")
-    print("Created apps.json successfully")
+    print("SUCCESS")
+    print("Applications:", len(apps))
+    print("Icons found:", icons_found)
+    print("Skipped:", skipped)
+    print("Created apps.json")
     print("--------------------------------")
 
 if __name__ == "__main__":
