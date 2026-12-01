@@ -42,7 +42,7 @@ for pkg_id, pkg_data in data.get("packages", {}).items():
         icon_url = f"{BASE_REPO}{icon_path}" if icon_path else ""
 
         cats = meta.get("categories") or ["General"]
-        cat_name = cats if isinstance(cats, list) and cats else "General"
+        cat_name = cats[0] if isinstance(cats, list) and len(cats) > 0 else "General"
 
         apps_list.append({
             "id": str(pkg_id),
