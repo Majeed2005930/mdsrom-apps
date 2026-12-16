@@ -16,9 +16,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: mdsrom-telegram-publisher
+  cancel-in-progress: false
+
 jobs:
   telegram-publisher:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,12 +40,15 @@ jobs:
         run: python telegram_publisher.py
 
       - name: Save publishing state
-        if: ${{ inputs.mode == 'apps' }}
+        if: ${{ always() && inputs.mode == 'apps' }}
         run: |
-          git config user.name "MDSROM Telegram Bot"
-          git config user.email "bot@mdsrom.local"
-          git add telegram_state.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Save Telegram publishing state"
-            git push
+          if [ -f telegram_state.json ]; then
+            git config user.name "MDSROM Telegram Bot"
+            git config user.email "bot@mdsrom.local"
+            git add telegram_state.json
+
+            if ! git diff --staged --quiet; then
+              git commit -m "Save Telegram publishing state"
+              git push
+            fi
           fi
