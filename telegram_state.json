@@ -1,19 +1,76 @@
 {
-  "published_ids": [
-    "com.dasp.worldcup2026",
-    "com.github.ashutoshgngwr.tenbitclockwidget",
-    "com.lolo.io.onelist",
-    "com.phyrexianarena.app",
-    "com.roufsyed.onekey",
-    "com.terokarvinen.x54ask",
-    "dev.lonami.klooni",
-    "dev.x56.verify",
-    "eu.quelltext.counting",
-    "ir.hsn6.tpb",
-    "nl.eventinfra.wifisetup",
-    "org.andstatus.game2048",
-    "org.mattvchandler.a2050",
-    "org.og8.a1tox",
-    "org.secuso.privacyfriendly2048"
-  ]
+  "schema_version": 2,
+  "last_updated": "2026-12-16T22:56:13+00:00",
+  "published": {
+    "com.dasp.worldcup2026": {
+      "migrated": true
+    },
+    "com.github.ashutoshgngwr.tenbitclockwidget": {
+      "migrated": true
+    },
+    "com.lolo.io.onelist": {
+      "migrated": true
+    },
+    "com.phyrexianarena.app": {
+      "migrated": true
+    },
+    "com.roufsyed.onekey": {
+      "migrated": true
+    },
+    "com.terokarvinen.x54ask": {
+      "migrated": true
+    },
+    "dev.lonami.klooni": {
+      "migrated": true
+    },
+    "dev.x56.verify": {
+      "migrated": true
+    },
+    "eu.quelltext.counting": {
+      "migrated": true
+    },
+    "ir.hsn6.tpb": {
+      "migrated": true
+    },
+    "nl.eventinfra.wifisetup": {
+      "migrated": true
+    },
+    "org.andstatus.game2048": {
+      "migrated": true
+    },
+    "org.mattvchandler.a2050": {
+      "migrated": true
+    },
+    "org.og8.a1tox": {
+      "migrated": true
+    },
+    "org.secuso.privacyfriendly2048": {
+      "migrated": true
+    },
+    "info.metadude.android.congress.schedule": {
+      "name": "39C3 Schedule",
+      "version": "1.77.1",
+      "message_id": 24,
+      "has_icon": true,
+      "display_mode": "compact_card",
+      "published_at": "2026-12-16T22:56:05+00:00"
+    },
+    "io.github.nvlad1.function3danimator": {
+      "name": "3D Geometry Animation",
+      "version": "1.5.0",
+      "message_id": 25,
+      "has_icon": true,
+      "display_mode": "compact_card",
+      "published_at": "2026-12-16T22:56:09+00:00"
+    },
+    "org.andresoviedo.dddmodel2": {
+      "name": "3D Model Viewer",
+      "version": "4.1.1",
+      "message_id": 26,
+      "has_icon": true,
+      "display_mode": "compact_card",
+      "published_at": "2026-12-16T22:56:13+00:00"
+    }
+  },
+  "failed": {}
 }
