@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-MDSROM Telegram Publisher PRO (Single-File Complete Edition)
+MDSROM Telegram Publisher PRO (Web-Card Small-Logo Edition)
 - Reads all apps from apps.json with automatic schema/field detection.
-- Extracts, validates, resizes (64x64 or 72x72 px), caches, and renders crisp small app icons.
-- Prevents duplicates via atomic telegram_state.json and logs missing icons to missing_icons.json.
-- Includes built-in 12-point self-test suite (--self-test) and TEST dry-run mode (--mode test).
+- Extracts, validates, resizes (64x64 / 72x72 / 128x128 px) & caches app icons.
+- Generates lightweight OpenGraph web-preview cards on GitHub Pages (tg_previews/)
+  so Telegram renders a crisp small square logo next to the app name via
+  sendMessage + link_preview_options(prefer_small_media=True).
+- Prevents duplicates via atomic telegram_state.json and logs missing icons.
+- Includes built-in 12-point self-test suite (--self-test).
 """
 
 from __future__ import annotations
@@ -104,18 +107,21 @@ def _env_bool(name: str, default: bool) -> bool:
 class PublisherConfig:
     project_name: str = "MDSROM Global Hub"
     channel_title: str = "MAJEEDSOFT"
+    hub_fallback_url: str = "https://majeedalgwdi.blogspot.com/"
     apps_source: str = "https://majeed2005930.github.io/mdsrom-apps/apps.json"
+    pages_base_url: str = "https://majeed2005930.github.io/mdsrom-apps"
 
     bot_token: str = ""
     channel_id: str = ""
 
-    publish_mode: str = "test"          # "test" | "live"
-    display_mode: str = "compact_card"  # "compact_card" | "icon_photo" | "small_preview"
+    publish_mode: str = "test"      # "test" | "live"
+    display_mode: str = "web_card"  # "web_card" | "small_preview" | "compact_card" | "icon_photo"
     batch_size: int = 20
     delay_seconds: float = 3.5
+    pages_wait_seconds: int = 150
 
-    icon_size: int = 72                 # 64 or 72 px
-    icon_format: str = "PNG"            # "PNG" | "JPEG"
+    icon_size: int = 72             # 64, 72, or 128 px
+    icon_format: str = "PNG"        # "PNG" | "JPEG"
     icon_quality: int = 88
     icon_bg_color: str = "#F3F4F6"
     max_image_bytes: int = 8 * 1024 * 1024
@@ -126,36 +132,46 @@ class PublisherConfig:
     missing_icons_file: Path = Path("missing_icons.json")
     cache_dir: Path = Path(".cache/icons")
     cards_cache_dir: Path = Path(".cache/cards")
+    previews_dir: Path = Path("tg_previews")
 
     @classmethod
     def from_env(cls) -> "PublisherConfig":
         icon_size = _env_int("ICON_SIZE", 72, minimum=32)
-        if icon_size not in (64, 72):
-            icon_size = 72 if icon_size >= 68 else 64
+        if icon_size not in (64, 72, 128):
+            icon_size = 128 if icon_size >= 100 else (72 if icon_size >= 68 else 64)
 
         publish_mode = os.getenv("PUBLISH_MODE", "test").strip().lower()
         if publish_mode not in {"test", "live"}:
             publish_mode = "test"
 
-        display_mode = os.getenv("DISPLAY_MODE", "compact_card").strip().lower()
-        if display_mode not in {"compact_card", "icon_photo", "small_preview"}:
-            display_mode = "compact_card"
+        display_mode = os.getenv("DISPLAY_MODE", "web_card").strip().lower()
+        if display_mode not in {"web_card", "small_preview", "compact_card", "icon_photo"}:
+            display_mode = "web_card"
 
         icon_format = os.getenv("ICON_FORMAT", "PNG").strip().upper()
         if icon_format not in {"PNG", "JPEG"}:
             icon_format = "PNG"
 
+        apps_source = os.getenv(
+            "APPS_JSON_URL",
+            "https://majeed2005930.github.io/mdsrom-apps/apps.json",
+        ).strip()
+        default_pages_base = (
+            apps_source.rsplit("/", 1)[0]
+            if apps_source.startswith(("http://", "https://"))
+            else "https://majeed2005930.github.io/mdsrom-apps"
+        )
+
         return cls(
-            apps_source=os.getenv(
-                "APPS_JSON_URL",
-                "https://majeed2005930.github.io/mdsrom-apps/apps.json",
-            ).strip(),
+            apps_source=apps_source,
+            pages_base_url=os.getenv("PAGES_BASE_URL", default_pages_base).strip().rstrip("/"),
             bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
             channel_id=os.getenv("TELEGRAM_CHANNEL_ID", "").strip(),
             publish_mode=publish_mode,
             display_mode=display_mode,
             batch_size=_env_int("BATCH_SIZE", 20, minimum=1),
             delay_seconds=_env_float("DELAY_SECONDS", 3.5, minimum=0.5),
+            pages_wait_seconds=_env_int("PAGES_WAIT_SECONDS", 150, minimum=10),
             icon_size=icon_size,
             icon_format=icon_format,
             icon_quality=_env_int("ICON_QUALITY", 88, minimum=60),
@@ -166,6 +182,7 @@ class PublisherConfig:
             missing_icons_file=Path(os.getenv("MISSING_ICONS_FILE", "missing_icons.json")),
             cache_dir=Path(os.getenv("ICON_CACHE_DIR", ".cache/icons")),
             cards_cache_dir=Path(os.getenv("CARD_CACHE_DIR", ".cache/cards")),
+            previews_dir=Path(os.getenv("PREVIEWS_DIR", "tg_previews")),
         )
 
 
@@ -364,13 +381,16 @@ class StateManager:
 
 
 # ==============================================================================
-# 4. IMAGE EXTRACTOR, VALIDATOR, RESIZER & COMPACT CARD GENERATOR
+# 4. IMAGE EXTRACTOR, VALIDATOR, RESIZER & WEB-CARD GENERATOR
 # ==============================================================================
 @dataclass
 class IconResult:
     success: bool
     icon_path: Path | None = None
     card_path: Path | None = None
+    preview_page_path: Path | None = None
+    preview_page_url: str = ""
+    public_icon_url: str = ""
     source_url: str = ""
     downloaded: bool = False
     resized: bool = False
@@ -393,6 +413,9 @@ class ImageProcessor:
         )
         self.config.cache_dir.mkdir(parents=True, exist_ok=True)
         self.config.cards_cache_dir.mkdir(parents=True, exist_ok=True)
+        self.public_icons_dir = self.config.previews_dir / "icons"
+        if self.config.display_mode == "web_card":
+            self.public_icons_dir.mkdir(parents=True, exist_ok=True)
         self._font_bold = self._load_font(bold=True, size=24)
         self._font_sub = self._load_font(bold=False, size=16)
         self._font_badge = self._load_font(bold=True, size=13)
@@ -424,6 +447,10 @@ class ImageProcessor:
             return ImageFont.load_default(size=size)
         except TypeError:
             return ImageFont.load_default()
+
+    @staticmethod
+    def _app_slug(app_id: str) -> str:
+        return hashlib.sha256(app_id.encode("utf-8")).hexdigest()[:16]
 
     def _normalize_url(self, raw_url: str) -> str | None:
         url = raw_url.strip()
@@ -558,12 +585,12 @@ class ImageProcessor:
             return []
         return candidates[:4]
 
-    def _cache_path_for(self, app_id: str) -> Path:
-        digest = hashlib.sha256(
-            f"{app_id}:{self.config.icon_size}:{self.config.icon_format}".encode("utf-8")
-        ).hexdigest()[:24]
+    def _icon_target_path(self, app_id: str) -> Path:
+        slug = self._app_slug(app_id)
         ext = "jpg" if self.config.icon_format == "JPEG" else "png"
-        return self.config.cache_dir / f"{digest}.{ext}"
+        if self.config.display_mode == "web_card":
+            return self.public_icons_dir / f"{slug}_{self.config.icon_size}.{ext}"
+        return self.config.cache_dir / f"{slug}_{self.config.icon_size}.{ext}"
 
     def _download_and_validate_image(self, url: str) -> tuple[bytes | None, str]:
         try:
@@ -617,7 +644,7 @@ class ImageProcessor:
         return raw, "ok"
 
     def process_image_bytes(self, raw_bytes: bytes, output_path: Path) -> tuple[int, int, int]:
-        """Proportionally resizes icon to exact 64x64 or 72x72 without distortion."""
+        """Proportionally resizes icon to exact square (64/72/128 px) without distortion."""
         target = self.config.icon_size
         bg_rgb = ImageColor.getrgb(self.config.icon_bg_color)
 
@@ -650,28 +677,92 @@ class ImageProcessor:
 
         return target, target, output_path.stat().st_size
 
+    def build_web_preview_page(
+        self,
+        app_id: str,
+        icon_path: Path,
+        display_name: str,
+        name_ar: str,
+        version: str,
+        category: str,
+        summary: str,
+        apk_url: str,
+        official_url: str,
+    ) -> tuple[Path, str, str]:
+        """
+        Creates a lightweight OpenGraph HTML page (twitter:card=summary) hosted on GitHub Pages.
+        Telegram crawls this page and renders a tiny square app icon right beside the title & info.
+        """
+        slug = self._app_slug(app_id)
+        self.config.previews_dir.mkdir(parents=True, exist_ok=True)
+        html_path = self.config.previews_dir / f"{slug}.html"
+
+        base = self.config.pages_base_url.rstrip("/")
+        rel_dir = self.config.previews_dir.as_posix().strip("/")
+        public_icon_url = f"{base}/{rel_dir}/icons/{icon_path.name}"
+        preview_page_url = f"{base}/{rel_dir}/{html_path.name}"
+
+        title_parts = [display_name]
+        if version:
+            title_parts.append(f"v{version.lstrip('vV')}")
+        og_title = " • ".join(title_parts)
+
+        desc_parts = [p for p in (name_ar, f"التصنيف: {category}", summary) if p]
+        og_desc = " | ".join(desc_parts)[:180] or f"تحميل {display_name} عبر {self.config.project_name}"
+
+        redirect_target = apk_url or official_url or self.config.hub_fallback_url
+        mime = "image/jpeg" if icon_path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
+        e = html.escape
+
+        html_doc = f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{e(og_title)} | {e(self.config.channel_title)}</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{e(self.config.project_name)} • {e(self.config.channel_title)}">
+  <meta property="og:title" content="{e(og_title)}">
+  <meta property="og:description" content="{e(og_desc)}">
+  <meta property="og:url" content="{e(preview_page_url, quote=True)}">
+  <meta property="og:image" content="{e(public_icon_url, quote=True)}">
+  <meta property="og:image:type" content="{mime}">
+  <meta property="og:image:width" content="{self.config.icon_size}">
+  <meta property="og:image:height" content="{self.config.icon_size}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{e(og_title)}">
+  <meta name="twitter:description" content="{e(og_desc)}">
+  <meta name="twitter:image" content="{e(public_icon_url, quote=True)}">
+  <meta http-equiv="refresh" content="0; url={e(redirect_target, quote=True)}">
+</head>
+<body style="font-family:sans-serif;background:#0d121e;color:#f8fafc;text-align:center;padding:32px">
+  <img src="{e(public_icon_url, quote=True)}" width="{self.config.icon_size}" height="{self.config.icon_size}" alt="{e(display_name)}" style="border-radius:14px">
+  <h2>{e(og_title)}</h2>
+  <p>{e(og_desc)}</p>
+  <p><a href="{e(redirect_target, quote=True)}" style="color:#d4af37">الانتقال لتحميل التطبيق</a></p>
+</body>
+</html>
+"""
+        tmp_html = html_path.with_suffix(".html.tmp")
+        tmp_html.write_text(html_doc, encoding="utf-8")
+        tmp_html.replace(html_path)
+        return html_path, preview_page_url, public_icon_url
+
     def build_compact_card(
         self, app_id: str, icon_path: Path, display_name: str, version: str, category: str
     ) -> Path:
-        """
-        Embeds the exact 72x72 (or 64x64) icon into a slim 600x96 dark horizontal bar so
-        Telegram renders a crisp small icon next to app title instead of upscaling a square icon.
-        """
-        digest = hashlib.sha256(
-            f"card:{app_id}:{display_name}:{version}:{category}:{self.config.icon_size}".encode("utf-8")
-        ).hexdigest()[:24]
-        card_path = self.config.cards_cache_dir / f"{digest}.png"
+        slug = self._app_slug(f"{app_id}:{display_name}:{version}:{category}:{self.config.icon_size}")
+        card_path = self.config.cards_cache_dir / f"{slug}.png"
         if card_path.exists() and card_path.stat().st_size > 0:
             return card_path
 
         card_w, card_h = 600, 96
         card = Image.new("RGBA", (card_w, card_h), (13, 18, 30, 255))
         draw = ImageDraw.Draw(card)
-
         draw.rounded_rectangle([(1, 1), (card_w - 2, card_h - 2)], radius=14, outline=(38, 52, 78, 255), width=2)
         draw.rounded_rectangle([(0, 14), (5, card_h - 14)], radius=3, fill=(212, 175, 55, 255))
 
-        icon_size = self.config.icon_size
+        icon_size = min(self.config.icon_size, 72)
         with Image.open(icon_path) as ic:
             ic_rgba = ic.convert("RGBA").resize((icon_size, icon_size), LANCZOS)
 
@@ -685,19 +776,14 @@ class ImageProcessor:
             cleaned = "".join(ch for ch in text if 32 <= ord(ch) <= 126).strip() or fallback
             return (cleaned[: max_len - 1] + "...") if len(cleaned) > max_len else cleaned
 
-        title_text = _ascii_safe(display_name, "MDSROM App", 32)
-        ver_text = _ascii_safe(version, "Latest", 18)
-        cat_text = _ascii_safe(category, "Android", 22)
-
         text_x = icon_x + icon_size + 18
-        draw.text((text_x, 18), title_text, fill=(248, 250, 252, 255), font=self._font_bold)
+        draw.text((text_x, 18), _ascii_safe(display_name, "MDSROM App", 32), fill=(248, 250, 252, 255), font=self._font_bold)
         draw.text(
             (text_x, 52),
-            f"v{ver_text.lstrip('vV')}  |  {cat_text}",
+            f"v{_ascii_safe(version, 'Latest', 18).lstrip('vV')}  |  {_ascii_safe(category, 'Android', 22)}",
             fill=(148, 163, 184, 255),
             font=self._font_sub,
         )
-
         draw.rounded_rectangle([(card_w - 94, 14), (card_w - 14, 38)], radius=8, fill=(26, 36, 56, 255))
         draw.text((card_w - 84, 19), "MDSROM", fill=(212, 175, 55, 255), font=self._font_badge)
 
@@ -711,38 +797,83 @@ class ImageProcessor:
         app_id: str,
         raw_app: dict[str, Any],
         display_name: str,
+        name_ar: str,
         version: str,
         category: str,
+        summary: str,
         package_name: str,
         apk_url: str,
         official_url: str,
     ) -> IconResult:
-        cache_path = self._cache_path_for(app_id)
+        target_path = self._icon_target_path(app_id)
         json_urls = self.extract_json_icon_urls(raw_app)
 
-        if cache_path.exists() and cache_path.stat().st_size > 0:
+        def _finalize(
+            icon_path: Path,
+            source_url: str,
+            downloaded: bool,
+            resized: bool,
+            from_cache: bool,
+            w: int,
+            h: int,
+            size_bytes: int,
+            checked_urls: list[str],
+        ) -> IconResult:
+            card_path = None
+            preview_page_path = None
+            preview_page_url = ""
+            public_icon_url = ""
+
+            if self.config.display_mode == "web_card":
+                preview_page_path, preview_page_url, public_icon_url = self.build_web_preview_page(
+                    app_id=app_id,
+                    icon_path=icon_path,
+                    display_name=display_name,
+                    name_ar=name_ar,
+                    version=version,
+                    category=category,
+                    summary=summary,
+                    apk_url=apk_url,
+                    official_url=official_url,
+                )
+            elif self.config.display_mode == "compact_card":
+                card_path = self.build_compact_card(app_id, icon_path, display_name, version, category)
+
+            return IconResult(
+                success=True,
+                icon_path=icon_path,
+                card_path=card_path,
+                preview_page_path=preview_page_path,
+                preview_page_url=preview_page_url,
+                public_icon_url=public_icon_url,
+                source_url=source_url,
+                downloaded=downloaded,
+                resized=resized,
+                from_cache=from_cache,
+                width=w,
+                height=h,
+                file_size=size_bytes,
+                checked_urls=checked_urls,
+            )
+
+        if target_path.exists() and target_path.stat().st_size > 0:
             try:
-                with Image.open(cache_path) as cached:
+                with Image.open(target_path) as cached:
                     w, h = cached.size
                 if w == self.config.icon_size and h == self.config.icon_size:
-                    card_path = (
-                        self.build_compact_card(app_id, cache_path, display_name, version, category)
-                        if self.config.display_mode == "compact_card"
-                        else None
-                    )
-                    return IconResult(
-                        success=True,
-                        icon_path=cache_path,
-                        card_path=card_path,
+                    return _finalize(
+                        icon_path=target_path,
                         source_url=json_urls[0] if json_urls else "cached",
+                        downloaded=False,
+                        resized=False,
                         from_cache=True,
-                        width=w,
-                        height=h,
-                        file_size=cache_path.stat().st_size,
+                        w=w,
+                        h=h,
+                        size_bytes=target_path.stat().st_size,
                         checked_urls=json_urls[:3],
                     )
             except (UnidentifiedImageError, OSError):
-                cache_path.unlink(missing_ok=True)
+                target_path.unlink(missing_ok=True)
 
         candidates = list(json_urls)
         if self.config.enable_external_icon_lookup:
@@ -780,22 +911,16 @@ class ImageProcessor:
             return IconResult(success=False, checked_urls=checked, error=last_error)
 
         try:
-            w, h, size_bytes = self.process_image_bytes(raw_bytes, cache_path)
-            card_path = (
-                self.build_compact_card(app_id, cache_path, display_name, version, category)
-                if self.config.display_mode == "compact_card"
-                else None
-            )
-            return IconResult(
-                success=True,
-                icon_path=cache_path,
-                card_path=card_path,
+            w, h, size_bytes = self.process_image_bytes(raw_bytes, target_path)
+            return _finalize(
+                icon_path=target_path,
                 source_url=winner_url,
                 downloaded=True,
                 resized=True,
-                width=w,
-                height=h,
-                file_size=size_bytes,
+                from_cache=False,
+                w=w,
+                h=h,
+                size_bytes=size_bytes,
                 checked_urls=checked,
             )
         except Exception as exc:  # noqa: BLE001
@@ -1034,7 +1159,7 @@ def build_inline_keyboard(app: AppRecord) -> dict[str, Any] | None:
 
 
 # ==============================================================================
-# 6. TELEGRAM BOT API CLIENT
+# 6. TELEGRAM BOT API CLIENT & GITHUB PAGES READINESS CHECK
 # ==============================================================================
 class TelegramClient:
     def __init__(self, bot_token: str, channel_id: str, session: requests.Session, timeout: int) -> None:
@@ -1090,7 +1215,11 @@ class TelegramClient:
         return self._call("getMe")
 
     def send_text_post(
-        self, html_text: str, reply_markup: dict[str, Any] | None, preview_image_url: str = ""
+        self,
+        html_text: str,
+        reply_markup: dict[str, Any] | None,
+        preview_url: str = "",
+        show_above_text: bool = True,
     ) -> int | None:
         payload: dict[str, Any] = {
             "chat_id": self.channel_id,
@@ -1099,11 +1228,11 @@ class TelegramClient:
             "link_preview_options": (
                 {
                     "is_disabled": False,
-                    "url": preview_image_url,
+                    "url": preview_url,
                     "prefer_small_media": True,
-                    "show_above_text": True,
+                    "show_above_text": show_above_text,
                 }
-                if preview_image_url
+                if preview_url
                 else {"is_disabled": True}
             ),
         }
@@ -1126,8 +1255,47 @@ class TelegramClient:
         return res.get("result", {}).get("message_id")
 
 
+def wait_for_pages_urls(
+    session: requests.Session,
+    urls: list[str],
+    max_wait_seconds: int,
+    logger: logging.Logger,
+) -> bool:
+    """Polls GitHub Pages until newly pushed preview HTML & icons return HTTP 200."""
+    check_urls = [u for u in urls if u.startswith(("http://", "https://"))]
+    if not check_urls:
+        return True
+
+    deadline = time.monotonic() + max_wait_seconds
+    attempt = 0
+    while time.monotonic() < deadline:
+        attempt += 1
+        all_ready = True
+        for u in check_urls:
+            try:
+                r = session.get(u, timeout=10, headers={"Cache-Control": "no-cache"})
+                if r.status_code != 200:
+                    all_ready = False
+                    break
+            except requests.RequestException:
+                all_ready = False
+                break
+        if all_ready:
+            logger.info("GitHub Pages preview URLs are LIVE (attempt %d).", attempt)
+            return True
+        logger.info("Waiting for GitHub Pages deployment (attempt %d)...", attempt)
+        time.sleep(5)
+
+    logger.warning("Timed out waiting %ds for GitHub Pages preview URLs.", max_wait_seconds)
+    return False
+
+
 def publish_single_app(
-    app: AppRecord, icon_res: IconResult, config: PublisherConfig, tg: TelegramClient | None
+    app: AppRecord,
+    icon_res: IconResult,
+    config: PublisherConfig,
+    tg: TelegramClient | None,
+    pages_ready: bool = True,
 ) -> int | None:
     caption_html = format_post_html(app, config, has_icon=icon_res.success)
     keyboard = build_inline_keyboard(app)
@@ -1135,10 +1303,29 @@ def publish_single_app(
     if config.publish_mode == "test" or tg is None:
         return None
 
-    if config.display_mode == "small_preview" and icon_res.success and icon_res.source_url.startswith("http"):
-        return tg.send_text_post(caption_html, keyboard, preview_image_url=icon_res.source_url)
+    # 1) Web-Card mode (small square app logo right next to app name via OpenGraph preview)
+    if config.display_mode == "web_card" and icon_res.success:
+        if pages_ready and icon_res.preview_page_url:
+            return tg.send_text_post(
+                caption_html,
+                keyboard,
+                preview_url=icon_res.preview_page_url,
+                show_above_text=True,
+            )
+        if icon_res.source_url.startswith("http"):
+            return tg.send_text_post(
+                caption_html,
+                keyboard,
+                preview_url=icon_res.source_url,
+                show_above_text=True,
+            )
 
-    if icon_res.success:
+    # 2) Direct small_preview mode
+    if config.display_mode == "small_preview" and icon_res.success and icon_res.source_url.startswith("http"):
+        return tg.send_text_post(caption_html, keyboard, preview_url=icon_res.source_url, show_above_text=True)
+
+    # 3) Photo modes (compact_card / icon_photo)
+    if icon_res.success and config.display_mode in {"compact_card", "icon_photo"}:
         photo = (
             icon_res.card_path
             if config.display_mode == "compact_card" and icon_res.card_path and icon_res.card_path.exists()
@@ -1158,13 +1345,14 @@ def publish_single_app(
 # ==============================================================================
 # 7. MAIN RUNNER & SUMMARY REPORT
 # ==============================================================================
-def print_summary(stats: RunStats, config: PublisherConfig, state_total: int) -> None:
+def print_summary(stats: RunStats, config: PublisherConfig, state_total: int, prepare_only: bool) -> None:
+    mode_label = "PREPARE-ONLY" if prepare_only else config.publish_mode.upper()
     print(
         f"""
 ============================================================
          MDSROM TELEGRAM PUBLISHER PRO - RUN REPORT
 ============================================================
-Mode               : {config.publish_mode.upper()}
+Mode               : {mode_label}
 Display Mode       : {config.display_mode} (Icon: {config.icon_size}x{config.icon_size}px)
 Total Apps (JSON)  : {stats.total_apps}
 Already Published  : {state_total}
@@ -1184,13 +1372,18 @@ Apps Failed        : {stats.apps_failed}
     )
 
 
-def run_publisher(config: PublisherConfig, inspect_only: bool = False, verify_bot: bool = False) -> RunStats:
+def run_publisher(
+    config: PublisherConfig,
+    inspect_only: bool = False,
+    verify_bot: bool = False,
+    prepare_only: bool = False,
+) -> RunStats:
     logger = setup_logging(config.bot_token)
     session = build_http_session()
     stats = RunStats()
 
     tg: TelegramClient | None = None
-    if config.publish_mode == "live" or verify_bot:
+    if (config.publish_mode == "live" and not prepare_only) or verify_bot:
         if not config.bot_token or not config.channel_id:
             raise SystemExit("ERROR: TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID must be set in Secrets/ENV.")
         tg = TelegramClient(config.bot_token, config.channel_id, session, config.http_timeout)
@@ -1215,66 +1408,99 @@ def run_publisher(config: PublisherConfig, inspect_only: bool = False, verify_bo
         )
         return stats
 
-    processed = 0
+    # Select next batch of unpublished apps
+    batch_items: list[tuple[AppRecord, IconResult]] = []
     for app in apps:
         if state_mgr.is_published(app.app_id):
             stats.apps_skipped += 1
             continue
-        if processed >= config.batch_size:
+        if len(batch_items) >= config.batch_size:
             break
 
-        processed += 1
         stats.batch_processed += 1
-
         try:
             icon_res = img_proc.resolve_app_icon(
                 app_id=app.app_id,
                 raw_app=app.raw,
                 display_name=app.name_en,
+                name_ar=app.name_ar,
                 version=app.version,
                 category=app.category,
+                summary=app.summary,
                 package_name=app.package,
                 apk_url=app.apk_url,
                 official_url=app.official_url,
             )
+        except Exception as exc:  # noqa: BLE001
+            icon_res = IconResult(success=False, error=f"unexpected_icon_error:{type(exc).__name__}")
 
-            if icon_res.success:
-                stats.apps_with_icons += 1
-                state_mgr.clear_missing_icon(app.app_id)
-                stats.images_downloaded += int(icon_res.downloaded)
-                stats.images_resized += int(icon_res.resized)
-                stats.images_cached += int(icon_res.from_cache)
-                logger.info(
-                    "[%d/%d] Icon OK: %s (%dx%d, %dB, cache=%s)",
-                    processed,
-                    config.batch_size,
-                    app.name_en,
-                    icon_res.width,
-                    icon_res.height,
-                    icon_res.file_size,
-                    icon_res.from_cache,
-                )
-            else:
-                stats.apps_without_icons += 1
-                state_mgr.record_missing_icon(
-                    app.app_id, app.name_en, app.package, icon_res.checked_urls, icon_res.error
-                )
-                logger.warning("[%d/%d] No Icon: %s (%s)", processed, config.batch_size, app.name_en, icon_res.error)
+        if icon_res.success:
+            stats.apps_with_icons += 1
+            state_mgr.clear_missing_icon(app.app_id)
+            stats.images_downloaded += int(icon_res.downloaded)
+            stats.images_resized += int(icon_res.resized)
+            stats.images_cached += int(icon_res.from_cache)
+            logger.info(
+                "[%d/%d] Icon OK: %s (%dx%d, %dB, cache=%s)",
+                len(batch_items) + 1,
+                config.batch_size,
+                app.name_en,
+                icon_res.width,
+                icon_res.height,
+                icon_res.file_size,
+                icon_res.from_cache,
+            )
+        else:
+            stats.apps_without_icons += 1
+            state_mgr.record_missing_icon(
+                app.app_id, app.name_en, app.package, icon_res.checked_urls, icon_res.error
+            )
+            logger.warning(
+                "[%d/%d] No Icon: %s (%s)",
+                len(batch_items) + 1,
+                config.batch_size,
+                app.name_en,
+                icon_res.error,
+            )
 
-            msg_id = publish_single_app(app, icon_res, config, tg)
+        batch_items.append((app, icon_res))
 
+    if prepare_only:
+        state_mgr.save_missing_icons()
+        logger.info("Prepare-only complete: generated %d preview assets.", stats.apps_with_icons)
+        print_summary(stats, config, state_mgr.published_count(), prepare_only=True)
+        return stats
+
+    # Wait for GitHub Pages deployment if publishing live in web_card mode
+    pages_ready = True
+    if config.publish_mode == "live" and config.display_mode == "web_card":
+        probe_urls: list[str] = []
+        for _, res in reversed(batch_items):
+            if res.success and res.preview_page_url and res.public_icon_url:
+                probe_urls = [res.preview_page_url, res.public_icon_url]
+                break
+        if probe_urls:
+            pages_ready = wait_for_pages_urls(session, probe_urls, config.pages_wait_seconds, logger)
+
+    for idx, (app, icon_res) in enumerate(batch_items, start=1):
+        try:
+            msg_id = publish_single_app(app, icon_res, config, tg, pages_ready=pages_ready)
             if config.publish_mode == "live":
                 state_mgr.mark_published(
                     app.app_id, app.name_en, app.version, msg_id, icon_res.success, config.display_mode, persist=True
                 )
                 stats.apps_published += 1
                 logger.info("Published LIVE: %s (message_id=%s)", app.name_en, msg_id)
-                if processed < config.batch_size:
+                if idx < len(batch_items):
                     time.sleep(config.delay_seconds)
             else:
                 stats.apps_published += 1
-                logger.info("[TEST MODE] Simulated OK: %s (has_icon=%s)", app.name_en, icon_res.success)
-
+                logger.info(
+                    "[TEST MODE] Simulated OK: %s (has_icon=%s, preview=%s)",
+                    app.name_en,
+                    icon_res.success,
+                    icon_res.preview_page_url or "none",
+                )
         except Exception as exc:  # noqa: BLE001
             stats.apps_failed += 1
             logger.error("Failed '%s' (%s): %s", app.name_en, app.app_id, exc)
@@ -1283,7 +1509,7 @@ def run_publisher(config: PublisherConfig, inspect_only: bool = False, verify_bo
             continue
 
     state_mgr.save_missing_icons()
-    print_summary(stats, config, state_mgr.published_count())
+    print_summary(stats, config, state_mgr.published_count(), prepare_only=False)
     return stats
 
 
@@ -1314,8 +1540,9 @@ def run_self_tests() -> int:
             self.root = Path(self.tmpdir.name)
             self.cfg = PublisherConfig(
                 apps_source=str(self.root / "apps.json"),
+                pages_base_url="https://majeed2005930.github.io/mdsrom-apps",
                 publish_mode="test",
-                display_mode="compact_card",
+                display_mode="web_card",
                 icon_size=72,
                 batch_size=10,
                 enable_external_icon_lookup=False,
@@ -1323,6 +1550,7 @@ def run_self_tests() -> int:
                 missing_icons_file=self.root / "missing_icons.json",
                 cache_dir=self.root / "cache_icons",
                 cards_cache_dir=self.root / "cache_cards",
+                previews_dir=self.root / "tg_previews",
             )
 
         def tearDown(self) -> None:
@@ -1339,7 +1567,7 @@ def run_self_tests() -> int:
             self.assertEqual(len(apps), 3)
             self.assertIn("icon", keys)
 
-        def test_03_06_icon_validation_resize_and_cache(self) -> None:
+        def test_03_06_icon_validation_resize_webcard_and_cache(self) -> None:
             big_png = _make_png(1024, 512, (20, 120, 220, 180))
             sess = MagicMock()
             sess.get.side_effect = [
@@ -1348,14 +1576,20 @@ def run_self_tests() -> int:
             ]
             proc = ImageProcessor(self.cfg, sess)
             raw_app = {"id": "com.demo", "name": "Demo", "icon": "https://x/bad", "logo": "https://x/good.png"}
-            res = proc.resolve_app_icon("com.demo", raw_app, "Demo", "1.0", "Tools", "com.demo", "", "")
+            res = proc.resolve_app_icon(
+                "com.demo", raw_app, "Demo", "تجربة", "1.0", "Tools", "Summary", "com.demo", "https://ex.com/a.apk", ""
+            )
             self.assertTrue(res.success and res.downloaded and res.resized)
             self.assertEqual((res.width, res.height), (72, 72))
-            self.assertIsNotNone(res.card_path)
-            with Image.open(res.card_path) as card:
-                self.assertEqual(card.size, (600, 96))
+            self.assertIsNotNone(res.preview_page_path)
+            html_text = res.preview_page_path.read_text(encoding="utf-8")
+            self.assertIn('name="twitter:card" content="summary"', html_text)
+            self.assertIn('property="og:image"', html_text)
+            self.assertIn("Demo", html_text)
 
-            cached = proc.resolve_app_icon("com.demo", raw_app, "Demo", "1.0", "Tools", "com.demo", "", "")
+            cached = proc.resolve_app_icon(
+                "com.demo", raw_app, "Demo", "تجربة", "1.0", "Tools", "Summary", "com.demo", "https://ex.com/a.apk", ""
+            )
             self.assertTrue(cached.from_cache and not cached.downloaded)
 
         def test_07_missing_icon_fallback(self) -> None:
@@ -1366,7 +1600,7 @@ def run_self_tests() -> int:
 
         def test_08_09_deduplication_and_state_reload(self) -> None:
             m1 = StateManager(self.cfg.state_file, self.cfg.missing_icons_file)
-            m1.mark_published("com.unique", "Unique", "1.0", 101, True, "compact_card")
+            m1.mark_published("com.unique", "Unique", "1.0", 101, True, "web_card")
             m2 = StateManager(self.cfg.state_file, self.cfg.missing_icons_file)
             self.assertTrue(m2.is_published("com.unique"))
             self.assertEqual(m2.published_count(), 1)
@@ -1404,11 +1638,12 @@ def run_self_tests() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="MDSROM Telegram Publisher PRO")
     parser.add_argument("--mode", choices=("test", "live"), help="Override PUBLISH_MODE")
-    parser.add_argument("--display-mode", choices=("compact_card", "icon_photo", "small_preview"))
+    parser.add_argument("--display-mode", choices=("web_card", "small_preview", "compact_card", "icon_photo"))
     parser.add_argument("--batch-size", type=int, help="Max apps per run")
-    parser.add_argument("--icon-size", type=int, choices=(64, 72), help="Target icon size in pixels")
+    parser.add_argument("--icon-size", type=int, choices=(64, 72, 128), help="Target icon size in pixels")
     parser.add_argument("--source", type=str, help="Override apps.json URL or local file path")
     parser.add_argument("--inspect-only", action="store_true", help="Inspect JSON fields & icon count only")
+    parser.add_argument("--prepare-only", action="store_true", help="Build preview icons/HTML only without sending")
     parser.add_argument("--verify-bot", action="store_true", help="Verify Telegram bot via getMe")
     parser.add_argument("--self-test", action="store_true", help="Run built-in 12-point test suite")
     args = parser.parse_args()
@@ -1419,12 +1654,14 @@ def main() -> int:
     base = PublisherConfig.from_env()
     config = PublisherConfig(
         apps_source=args.source or base.apps_source,
+        pages_base_url=base.pages_base_url,
         bot_token=base.bot_token,
         channel_id=base.channel_id,
         publish_mode=args.mode or base.publish_mode,
         display_mode=args.display_mode or base.display_mode,
         batch_size=args.batch_size or base.batch_size,
         delay_seconds=base.delay_seconds,
+        pages_wait_seconds=base.pages_wait_seconds,
         icon_size=args.icon_size or base.icon_size,
         icon_format=base.icon_format,
         icon_quality=base.icon_quality,
@@ -1435,8 +1672,14 @@ def main() -> int:
         missing_icons_file=base.missing_icons_file,
         cache_dir=base.cache_dir,
         cards_cache_dir=base.cards_cache_dir,
+        previews_dir=base.previews_dir,
     )
-    run_publisher(config, inspect_only=args.inspect_only, verify_bot=args.verify_bot)
+    run_publisher(
+        config,
+        inspect_only=args.inspect_only,
+        verify_bot=args.verify_bot,
+        prepare_only=args.prepare_only,
+    )
     return 0
 
 
