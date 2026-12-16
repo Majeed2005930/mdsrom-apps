@@ -1,17 +1,40 @@
-
-name: MDSROM Telegram Publisher
+name: MDSROM Telegram Publisher PRO
 
 on:
+  schedule:
+    - cron: "0 */2 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: "Choose publishing mode"
+        description: "Execution mode (test = dry run, live = publish)"
         required: true
+        default: "test"
         type: choice
-        default: test
         options:
           - test
-          - apps
+          - live
+      batch_size:
+        description: "Number of apps to process in this run"
+        required: true
+        default: "20"
+        type: string
+      display_mode:
+        description: "Telegram icon display layout"
+        required: true
+        default: "compact_card"
+        type: choice
+        options:
+          - compact_card
+          - icon_photo
+          - small_preview
+      icon_size:
+        description: "Resized icon dimension (pixels)"
+        required: true
+        default: "72"
+        type: choice
+        options:
+          - "72"
+          - "64"
 
 permissions:
   contents: write
@@ -21,37 +44,64 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  telegram-publisher:
+  publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Set up Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
-      - name: Install image processing library
-        run: pip install Pillow
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - name: Run Telegram publisher
+      - name: Restore processed icon cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/icons
+            .cache/cards
+          key: mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '72' }}-${{ github.run_id }}
+          restore-keys: |
+            mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '72' }}-
+            mdsrom-icons-${{ runner.os }}-
+
+      - name: Run built-in 12-point self-tests
+        run: python telegram_publisher.py --self-test
+
+      - name: Run MDSROM Telegram Publisher
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_MODE: ${{ inputs.mode }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
+          PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'test') }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
+          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'compact_card' }}
+          ICON_SIZE: ${{ github.event.inputs.icon_size || '72' }}
+          DELAY_SECONDS: "3.5"
         run: python telegram_publisher.py
 
-      - name: Save publishing state
-        if: ${{ always() && inputs.mode == 'apps' }}
+      - name: Persist telegram_state.json and missing_icons.json
+        if: always()
         run: |
-          if [ -f telegram_state.json ]; then
-            git config user.name "MDSROM Telegram Bot"
-            git config user.email "bot@mdsrom.local"
-            git add telegram_state.json
-
-            if ! git diff --staged --quiet; then
-              git commit -m "Save Telegram publishing state"
-              git push
-            fi
+          git config user.name "MDSROM Publisher Bot"
+          git config user.email "actions@users.noreply.github.com"
+          touch telegram_state.json missing_icons.json
+          git add telegram_state.json missing_icons.json
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "chore(telegram): update published state and icon report [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
           fi
