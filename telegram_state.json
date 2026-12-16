@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-16T23:01:39+00:00",
+  "last_updated": "2026-12-16T23:02:58+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -94,6 +94,14 @@
       "has_icon": true,
       "display_mode": "small_preview",
       "published_at": "2026-12-16T23:01:39+00:00"
+    },
+    "dev.co508.soundboard": {
+      "name": "508.dev Soundboard",
+      "version": "0.3.0",
+      "message_id": 30,
+      "has_icon": true,
+      "display_mode": "icon_photo",
+      "published_at": "2026-12-16T23:02:58+00:00"
     }
   },
   "failed": {}
