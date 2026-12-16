@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-16T23:11:19+00:00",
+  "last_updated": "2026-12-16T23:47:21+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -110,6 +110,456 @@
       "has_icon": true,
       "display_mode": "web_card",
       "published_at": "2026-12-16T23:11:19+00:00"
+    },
+    "com.tokyoxpa3.androidproxy": {
+      "name": "5G Proxy Pro",
+      "version": "1.8.7",
+      "message_id": 32,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:28:14+00:00"
+    },
+    "de.rainerhock.eightbitwonders": {
+      "name": "8-Bit Wonders",
+      "version": "0.8.11",
+      "message_id": 33,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:30:06+00:00"
+    },
+    "inc.flide.vi8": {
+      "name": "8Vim Keyboard",
+      "version": "0.17.5",
+      "message_id": 34,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:30:41+00:00"
+    },
+    "org99managers.futsal_edition": {
+      "name": "99Managers Futsal Edition",
+      "version": "v0.10.2",
+      "message_id": 35,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:32:50+00:00"
+    },
+    "se.tube42.p9.android": {
+      "name": "9P",
+      "version": "0.1.1",
+      "message_id": 36,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:33:10+00:00"
+    },
+    "com.github.ashutoshgngwr.noice": {
+      "name": ": ضوضاء طبيعية",
+      "version": "2.5.7",
+      "message_id": 37,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:33:27+00:00"
+    },
+    "business.braid.polycule": {
+      "name": "business.braid.polycule",
+      "version": "0.3.4",
+      "message_id": 38,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:33:31+00:00"
+    },
+    "net.basov.lws.qr.fdroid": {
+      "name": "[lWS.QR] lightweight Web Server QR code",
+      "version": "05.00.00",
+      "message_id": 39,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:33:36+00:00"
+    },
+    "com.corphish.nightlight.generic": {
+      "name": "[ROOT] Night Light (KCAL)",
+      "version": "3.0.0",
+      "message_id": 40,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:33:52+00:00"
+    },
+    "at.h4x.awhip": {
+      "name": "A Whip",
+      "version": "1.1.0",
+      "message_id": 41,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:34:11+00:00"
+    },
+    "com.github.sourzo.a_rithist": {
+      "name": "a-rithist",
+      "version": "1.0.8",
+      "message_id": 42,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:34:28+00:00"
+    },
+    "a2dp.Vol": {
+      "name": "A2DP Volume",
+      "version": "2.13.0.4",
+      "message_id": 43,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:34:43+00:00"
+    },
+    "io.github.rainerwingel.aurallisten": {
+      "name": "AA-AuralListen Podcatcher",
+      "version": "1.4.0",
+      "message_id": 44,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:35:16+00:00"
+    },
+    "io.github.dkter.aaaaa": {
+      "name": "aaaaa",
+      "version": "4",
+      "message_id": 45,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:35:27+00:00"
+    },
+    "io.github.divverent.aaaaxy": {
+      "name": "AAAAXY",
+      "version": "1.8.34+20261016.4235.88c7a979",
+      "message_id": 46,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:35:43+00:00"
+    },
+    "de.HS_Aalen.don": {
+      "name": "Aalener Optik-Formelrechner",
+      "version": "1.13",
+      "message_id": 47,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:36:00+00:00"
+    },
+    "itkach.aard2": {
+      "name": "Aard 2",
+      "version": "0.61",
+      "message_id": 48,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:36:17+00:00"
+    },
+    "ch.bailu.aat": {
+      "name": "AAT Another Activity Tracker",
+      "version": "v1.30.1",
+      "message_id": 49,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:36:27+00:00"
+    },
+    "com.greenaddress.abcore": {
+      "name": "ABCore",
+      "version": "0.77",
+      "message_id": 50,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:36:33+00:00"
+    },
+    "com.towerillusion.abdal": {
+      "name": "Abstract Dots and Lines",
+      "version": "1.0.0",
+      "message_id": 51,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:37:49+00:00"
+    },
+    "org.asafonov.accelerace": {
+      "name": "Accelerrace",
+      "version": "0.12",
+      "message_id": 52,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:38:01+00:00"
+    },
+    "com.pedronveloso.a11ybutton": {
+      "name": "Accessibility Button Launcher",
+      "version": "Beta 4",
+      "message_id": 53,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:38:11+00:00"
+    },
+    "org.billthefarmer.accordion": {
+      "name": "Accordion",
+      "version": "1.22",
+      "message_id": 54,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:38:37+00:00"
+    },
+    "ru.ikkui.achie": {
+      "name": "Achie",
+      "version": "1.4",
+      "message_id": 55,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:39:05+00:00"
+    },
+    "com.acho.chat.app": {
+      "name": "Acho",
+      "version": "1.1",
+      "message_id": 56,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:39:25+00:00"
+    },
+    "com.foxdebug.acode": {
+      "name": "Acode IDE: Terminal & AI Code",
+      "version": "1.13.8",
+      "message_id": 57,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:39:42+00:00"
+    },
+    "com.metalshard.projectwave": {
+      "name": "Acoustic",
+      "version": "1.4",
+      "message_id": 58,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:40:06+00:00"
+    },
+    "anupam.acrylic": {
+      "name": "Acrylic Paint",
+      "version": "2.4.1",
+      "message_id": 59,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:40:14+00:00"
+    },
+    "de.rampro.activitydiary": {
+      "name": "Activity Diary",
+      "version": "1.4.2",
+      "message_id": 60,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:40:25+00:00"
+    },
+    "de.szalkowski.activitylauncher": {
+      "name": "Activity Launcher",
+      "version": "2.5.1",
+      "message_id": 61,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:40:31+00:00"
+    },
+    "com.activitymanager": {
+      "name": "Activity Manager",
+      "version": "5.5.5",
+      "message_id": 62,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:40:42+00:00"
+    },
+    "com.activitytrace": {
+      "name": "Activity Trace",
+      "version": "0.11.0",
+      "message_id": 63,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:40:58+00:00"
+    },
+    "net.activitywatch.android": {
+      "name": "ActivityWatch",
+      "version": "0.14.3",
+      "message_id": 64,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:41:02+00:00"
+    },
+    "pc.javier.actualizadoropendns": {
+      "name": "Actualizador ODNS",
+      "version": "0.5",
+      "message_id": 65,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:41:23+00:00"
+    },
+    "com.acutis.firewall": {
+      "name": "Acutis: Parental Control",
+      "version": "1.0.14",
+      "message_id": 66,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:41:51+00:00"
+    },
+    "ch.abertschi.adfree": {
+      "name": "Ad-Free",
+      "version": "4.0",
+      "message_id": 67,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:42:05+00:00"
+    },
+    "bluepie.ad_silence": {
+      "name": "Ad-silence",
+      "version": "v0.8.1-prod",
+      "message_id": 68,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:42:15+00:00"
+    },
+    "com.rascarlo.adaptive.brightness.tile": {
+      "name": "Adaptive Brightness Tile",
+      "version": "0.2",
+      "message_id": 69,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:42:25+00:00"
+    },
+    "dev.lexip.hecate": {
+      "name": "Adaptive Theme: الوضع المظلم",
+      "version": "2.6.0",
+      "message_id": 70,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:42:43+00:00"
+    },
+    "de.froehlichmedia.adaptkey": {
+      "name": "AdaptKey",
+      "version": "1.4.24",
+      "message_id": 71,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:43:47+00:00"
+    },
+    "org.adaway": {
+      "name": "AdAway",
+      "version": "6.1.4",
+      "message_id": 72,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:44:19+00:00"
+    },
+    "adb.captain": {
+      "name": "ADB Captain",
+      "version": "1.7",
+      "message_id": 73,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:45:10+00:00"
+    },
+    "io.github.yoshi1123.adbio": {
+      "name": "ADBio",
+      "version": "1.0c2",
+      "message_id": 74,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:45:14+00:00"
+    },
+    "com.android.adbkeyboard": {
+      "name": "ADBKeyBoard",
+      "version": "2.0",
+      "message_id": 75,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:45:19+00:00"
+    },
+    "com.oF2pks.adbungfu": {
+      "name": "ADBungFu",
+      "version": "4.0-17",
+      "message_id": 76,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:45:48+00:00"
+    },
+    "com.addictologs": {
+      "name": "AddictoLogs",
+      "version": "1.0",
+      "message_id": 77,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:45:52+00:00"
+    },
+    "com.addismaptransit.app": {
+      "name": "AddisMapTransit",
+      "version": "1.0.2",
+      "message_id": 78,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:46:06+00:00"
+    },
+    "host.stjin.anonaddy": {
+      "name": "addy.io",
+      "version": "v6.6.3",
+      "message_id": 79,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:46:12+00:00"
+    },
+    "com.adguard.android.contentblocker": {
+      "name": "AdGuardمانع المحتوي",
+      "version": "2.8.0",
+      "message_id": 80,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:46:33+00:00"
+    },
+    "org.github.nynosy.adiresy_mobile": {
+      "name": "Adiresy",
+      "version": "1.1.2",
+      "message_id": 81,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-16T23:47:21+00:00"
     }
   },
   "failed": {}
