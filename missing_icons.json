@@ -1,5 +1,13 @@
 {
-  "last_updated": "2026-12-16T22:37:59+00:00",
-  "count": 0,
-  "apps": {}
+  "last_updated": "2026-12-16T23:19:54+00:00",
+  "count": 1,
+  "apps": {
+    "itkach.aard2": {
+      "name": "Aard 2",
+      "package": "itkach.aard2",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-16T23:19:54+00:00"
+    }
+  }
 }
