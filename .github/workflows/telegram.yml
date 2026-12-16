@@ -8,7 +8,7 @@ on:
       mode:
         description: "Execution mode (test = dry run, live = publish)"
         required: true
-        default: "test"
+        default: "live"
         type: choice
         options:
           - test
@@ -19,14 +19,15 @@ on:
         default: "20"
         type: string
       display_mode:
-        description: "Telegram icon display layout"
+        description: "Telegram icon display layout (web_card = small square logo next to name)"
         required: true
-        default: "compact_card"
+        default: "web_card"
         type: choice
         options:
+          - web_card
+          - small_preview
           - compact_card
           - icon_photo
-          - small_preview
       icon_size:
         description: "Resized icon dimension (pixels)"
         required: true
@@ -35,6 +36,7 @@ on:
         options:
           - "72"
           - "64"
+          - "128"
 
 permissions:
   contents: write
@@ -79,16 +81,42 @@ jobs:
       - name: Run built-in 12-point self-tests
         run: python telegram_publisher.py --self-test
 
+      - name: Prepare and deploy web preview cards to GitHub Pages
+        env:
+          APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
+          PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
+          PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
+          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'web_card' }}
+          ICON_SIZE: ${{ github.event.inputs.icon_size || '72' }}
+        run: |
+          if [ "$PUBLISH_MODE" = "live" ] && [ "$DISPLAY_MODE" = "web_card" ]; then
+            python telegram_publisher.py --prepare-only
+            git config user.name "MDSROM Publisher Bot"
+            git config user.email "actions@users.noreply.github.com"
+            mkdir -p tg_previews
+            git add tg_previews
+            if git diff --cached --quiet; then
+              echo "No new preview cards to push."
+            else
+              git commit -m "chore(telegram): publish web preview cards"
+              git pull --rebase origin "${{ github.ref_name }}"
+              git push origin "HEAD:${{ github.ref_name }}"
+            fi
+          fi
+
       - name: Run MDSROM Telegram Publisher
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
-          PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'test') }}
+          PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
+          PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
           BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
-          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'compact_card' }}
+          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'web_card' }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '72' }}
           DELAY_SECONDS: "3.5"
+          PAGES_WAIT_SECONDS: "150"
         run: python telegram_publisher.py
 
       - name: Persist telegram_state.json and missing_icons.json
