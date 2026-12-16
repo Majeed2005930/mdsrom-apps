@@ -1,0 +1,85 @@
+name: MDSROM Website to Telegram Auto-Sync
+
+on:
+  schedule:
+    # Checks your Blogger site automatically every 15 minutes
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Execution mode (live = publish new posts, test = dry run)"
+        required: true
+        default: "live"
+        type: choice
+        options:
+          - live
+          - test
+      post_style:
+        description: "Telegram post style (link_preview = compact small image, photo_post = cover image)"
+        required: true
+        default: "link_preview"
+        type: choice
+        options:
+          - link_preview
+          - photo_post
+      first_run_count:
+        description: "On very first run only: how many latest existing posts to publish (0 = only future posts)"
+        required: true
+        default: "1"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mdsrom-blog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync_blog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install requests
+        run: pip install "requests>=2.31.0,<3.0.0"
+
+      - name: Sync new Blogger posts to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          BLOG_URL: "https://majeedalgwdi.blogspot.com"
+          SITE_NAME: "MDSROM Global Hub"
+          CHANNEL_TAG: "MAJEEDSOFT"
+          SYNC_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
+          POST_STYLE: ${{ github.event.inputs.post_style || 'link_preview' }}
+          FIRST_RUN_PUBLISH_COUNT: ${{ github.event.inputs.first_run_count || '1' }}
+        run: python blog_to_telegram.py
+
+      - name: Save blog_state.json safely
+        if: always()
+        run: |
+          git config user.name "MDSROM Blog Sync Bot"
+          git config user.email "actions@users.noreply.github.com"
+          touch blog_state.json
+          git add blog_state.json
+          if git diff --cached --quiet; then
+            echo "No new blog state changes."
+          else
+            git commit -m "chore(blog): update synced posts state [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && break
+              sleep 3
+            done
+          fi
