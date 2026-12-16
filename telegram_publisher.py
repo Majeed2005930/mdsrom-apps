@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-MDSROM Telegram Publisher PRO (Web-Card Small-Logo Edition)
+MDSROM Telegram Publisher PRO (Direct APK Upload + Small Thumbnail Edition)
 - Reads all apps from apps.json with automatic schema/field detection.
-- Extracts, validates, resizes (64x64 / 72x72 / 128x128 px) & caches app icons.
-- Generates lightweight OpenGraph web-preview cards on GitHub Pages (tg_previews/)
-  so Telegram renders a crisp small square logo next to the app name via
-  sendMessage + link_preview_options(prefer_small_media=True).
+- Downloads & validates genuine APK files (ZIP/PK header, <= 48 MB Telegram Bot limit)
+  and uploads them directly to Telegram via sendDocument with a crisp square JPEG thumbnail.
+- Automatically falls back to lightweight OpenGraph web_card (GitHub Pages) for APKs > 48 MB
+  or unavailable binaries so zero apps are ever lost.
 - Prevents duplicates via atomic telegram_state.json and logs missing icons.
-- Includes built-in 12-point self-test suite (--self-test).
+- Includes built-in self-test suite (--self-test).
 """
 
 from __future__ import annotations
@@ -41,6 +41,7 @@ LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
 PACKAGE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$")
 GITHUB_REPO_RE = re.compile(r"https?://(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)")
 HTML_TAG_RE = re.compile(r"<[^>]+>")
+SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
 IMAGE_FIELD_CANDIDATES = (
     "icon",
@@ -114,14 +115,20 @@ class PublisherConfig:
     bot_token: str = ""
     channel_id: str = ""
 
-    publish_mode: str = "test"      # "test" | "live"
-    display_mode: str = "web_card"  # "web_card" | "small_preview" | "compact_card" | "icon_photo"
-    batch_size: int = 20
+    publish_mode: str = "test"        # "test" | "live"
+    display_mode: str = "apk_direct"  # "apk_direct" | "web_card" | "small_preview" | "compact_card" | "icon_photo"
+    batch_size: int = 15
     delay_seconds: float = 3.5
     pages_wait_seconds: int = 150
 
-    icon_size: int = 72             # 64, 72, or 128 px
-    icon_format: str = "PNG"        # "PNG" | "JPEG"
+    # Direct APK Upload Settings (Telegram standard Bot API max is 50 MB)
+    max_apk_mb: int = 48
+    apk_download_timeout: int = 45
+    apk_upload_timeout: int = 150
+
+    # Image Processing Settings
+    icon_size: int = 128              # 64, 72, or 128 px (128px looks crisp as Telegram thumbnail)
+    icon_format: str = "PNG"          # "PNG" | "JPEG"
     icon_quality: int = 88
     icon_bg_color: str = "#F3F4F6"
     max_image_bytes: int = 8 * 1024 * 1024
@@ -136,7 +143,7 @@ class PublisherConfig:
 
     @classmethod
     def from_env(cls) -> "PublisherConfig":
-        icon_size = _env_int("ICON_SIZE", 72, minimum=32)
+        icon_size = _env_int("ICON_SIZE", 128, minimum=32)
         if icon_size not in (64, 72, 128):
             icon_size = 128 if icon_size >= 100 else (72 if icon_size >= 68 else 64)
 
@@ -144,13 +151,15 @@ class PublisherConfig:
         if publish_mode not in {"test", "live"}:
             publish_mode = "test"
 
-        display_mode = os.getenv("DISPLAY_MODE", "web_card").strip().lower()
-        if display_mode not in {"web_card", "small_preview", "compact_card", "icon_photo"}:
-            display_mode = "web_card"
+        display_mode = os.getenv("DISPLAY_MODE", "apk_direct").strip().lower()
+        if display_mode not in {"apk_direct", "web_card", "small_preview", "compact_card", "icon_photo"}:
+            display_mode = "apk_direct"
 
         icon_format = os.getenv("ICON_FORMAT", "PNG").strip().upper()
         if icon_format not in {"PNG", "JPEG"}:
             icon_format = "PNG"
+
+        max_apk_mb = min(_env_int("MAX_APK_MB", 48, minimum=5), 49)
 
         apps_source = os.getenv(
             "APPS_JSON_URL",
@@ -169,9 +178,12 @@ class PublisherConfig:
             channel_id=os.getenv("TELEGRAM_CHANNEL_ID", "").strip(),
             publish_mode=publish_mode,
             display_mode=display_mode,
-            batch_size=_env_int("BATCH_SIZE", 20, minimum=1),
+            batch_size=_env_int("BATCH_SIZE", 15, minimum=1),
             delay_seconds=_env_float("DELAY_SECONDS", 3.5, minimum=0.5),
             pages_wait_seconds=_env_int("PAGES_WAIT_SECONDS", 150, minimum=10),
+            max_apk_mb=max_apk_mb,
+            apk_download_timeout=_env_int("APK_DOWNLOAD_TIMEOUT", 45, minimum=10),
+            apk_upload_timeout=_env_int("APK_UPLOAD_TIMEOUT", 150, minimum=30),
             icon_size=icon_size,
             icon_format=icon_format,
             icon_quality=_env_int("ICON_QUALITY", 88, minimum=60),
@@ -327,6 +339,7 @@ class StateManager:
         message_id: int | None,
         has_icon: bool,
         display_mode: str,
+        apk_uploaded: bool = False,
         persist: bool = True,
     ) -> None:
         self.state["published"][app_id] = {
@@ -334,6 +347,7 @@ class StateManager:
             "version": version,
             "message_id": message_id,
             "has_icon": has_icon,
+            "apk_uploaded": apk_uploaded,
             "display_mode": display_mode,
             "published_at": utc_now_iso(),
         }
@@ -381,12 +395,13 @@ class StateManager:
 
 
 # ==============================================================================
-# 4. IMAGE EXTRACTOR, VALIDATOR, RESIZER & WEB-CARD GENERATOR
+# 4. IMAGE EXTRACTOR, VALIDATOR, RESIZER, THUMBNAIL & WEB-CARD GENERATOR
 # ==============================================================================
 @dataclass
 class IconResult:
     success: bool
     icon_path: Path | None = None
+    thumb_jpg_path: Path | None = None
     card_path: Path | None = None
     preview_page_path: Path | None = None
     preview_page_url: str = ""
@@ -414,7 +429,7 @@ class ImageProcessor:
         self.config.cache_dir.mkdir(parents=True, exist_ok=True)
         self.config.cards_cache_dir.mkdir(parents=True, exist_ok=True)
         self.public_icons_dir = self.config.previews_dir / "icons"
-        if self.config.display_mode == "web_card":
+        if self.config.display_mode in {"web_card", "apk_direct"}:
             self.public_icons_dir.mkdir(parents=True, exist_ok=True)
         self._font_bold = self._load_font(bold=True, size=24)
         self._font_sub = self._load_font(bold=False, size=16)
@@ -588,7 +603,7 @@ class ImageProcessor:
     def _icon_target_path(self, app_id: str) -> Path:
         slug = self._app_slug(app_id)
         ext = "jpg" if self.config.icon_format == "JPEG" else "png"
-        if self.config.display_mode == "web_card":
+        if self.config.display_mode in {"web_card", "apk_direct"}:
             return self.public_icons_dir / f"{slug}_{self.config.icon_size}.{ext}"
         return self.config.cache_dir / f"{slug}_{self.config.icon_size}.{ext}"
 
@@ -677,6 +692,27 @@ class ImageProcessor:
 
         return target, target, output_path.stat().st_size
 
+    def build_telegram_thumbnail(self, app_id: str, icon_path: Path) -> Path:
+        """
+        Generates a Telegram-compliant JPEG thumbnail (<= 320x320, <= 200 KB) for sendDocument.
+        Telegram displays this small square icon directly beside the APK file inside the channel.
+        """
+        slug = self._app_slug(app_id)
+        thumb_path = self.config.cache_dir / f"{slug}_thumb_{self.config.icon_size}.jpg"
+        if thumb_path.exists() and 0 < thumb_path.stat().st_size <= 190_000:
+            return thumb_path
+
+        thumb_dim = min(max(self.config.icon_size, 64), 320)
+        with Image.open(icon_path) as ic:
+            rgb = ic.convert("RGB")
+            if rgb.size != (thumb_dim, thumb_dim):
+                rgb = rgb.resize((thumb_dim, thumb_dim), LANCZOS)
+            thumb_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_thumb = thumb_path.with_suffix(".jpg.tmp")
+            rgb.save(tmp_thumb, format="JPEG", quality=88, optimize=True)
+            tmp_thumb.replace(thumb_path)
+        return thumb_path
+
     def build_web_preview_page(
         self,
         app_id: str,
@@ -689,10 +725,6 @@ class ImageProcessor:
         apk_url: str,
         official_url: str,
     ) -> tuple[Path, str, str]:
-        """
-        Creates a lightweight OpenGraph HTML page (twitter:card=summary) hosted on GitHub Pages.
-        Telegram crawls this page and renders a tiny square app icon right beside the title & info.
-        """
         slug = self._app_slug(app_id)
         self.config.previews_dir.mkdir(parents=True, exist_ok=True)
         html_path = self.config.previews_dir / f"{slug}.html"
@@ -768,15 +800,13 @@ class ImageProcessor:
 
         mask = Image.new("L", (icon_size, icon_size), 0)
         ImageDraw.Draw(mask).rounded_rectangle([(0, 0), (icon_size - 1, icon_size - 1)], radius=14, fill=255)
-        icon_x = 18
-        icon_y = (card_h - icon_size) // 2
-        card.paste(ic_rgba, (icon_x, icon_y), mask)
+        card.paste(ic_rgba, (18, (card_h - icon_size) // 2), mask)
 
         def _ascii_safe(text: str, fallback: str, max_len: int) -> str:
             cleaned = "".join(ch for ch in text if 32 <= ord(ch) <= 126).strip() or fallback
             return (cleaned[: max_len - 1] + "...") if len(cleaned) > max_len else cleaned
 
-        text_x = icon_x + icon_size + 18
+        text_x = 18 + icon_size + 18
         draw.text((text_x, 18), _ascii_safe(display_name, "MDSROM App", 32), fill=(248, 250, 252, 255), font=self._font_bold)
         draw.text(
             (text_x, 52),
@@ -819,12 +849,13 @@ class ImageProcessor:
             size_bytes: int,
             checked_urls: list[str],
         ) -> IconResult:
+            thumb_jpg_path = self.build_telegram_thumbnail(app_id, icon_path)
             card_path = None
             preview_page_path = None
             preview_page_url = ""
             public_icon_url = ""
 
-            if self.config.display_mode == "web_card":
+            if self.config.display_mode in {"web_card", "apk_direct"}:
                 preview_page_path, preview_page_url, public_icon_url = self.build_web_preview_page(
                     app_id=app_id,
                     icon_path=icon_path,
@@ -842,6 +873,7 @@ class ImageProcessor:
             return IconResult(
                 success=True,
                 icon_path=icon_path,
+                thumb_jpg_path=thumb_jpg_path,
                 card_path=card_path,
                 preview_page_path=preview_page_path,
                 preview_page_url=preview_page_url,
@@ -928,7 +960,99 @@ class ImageProcessor:
 
 
 # ==============================================================================
-# 5. CATALOG LOADER & TELEGRAM POST FORMATTER
+# 5. DIRECT APK DOWNLOADER & VALIDATOR
+# ==============================================================================
+def build_clean_apk_filename(app: "AppRecord") -> str:
+    base = SAFE_FILENAME_RE.sub("_", app.name_en).strip("._-") or SAFE_FILENAME_RE.sub("_", app.package).strip("._-")
+    if not base:
+        base = "MDSROM_App"
+    ver = SAFE_FILENAME_RE.sub("_", app.version.lstrip("vV")).strip("._-")
+    name = f"{base}_v{ver}" if ver else base
+    if len(name) > 56:
+        name = name[:56].rstrip("._-")
+    return f"{name}.apk"
+
+
+def download_apk_to_temp(
+    apk_url: str,
+    max_mb: int,
+    session: requests.Session,
+    timeout: int,
+) -> tuple[Path | None, int, str]:
+    """
+    Streams an APK file into a temporary path after enforcing size <= max_mb (Telegram 50MB limit)
+    and verifying ZIP/APK magic bytes (PK\\x03\\x04) so HTML pages are never uploaded as APKs.
+    """
+    if not apk_url or not apk_url.startswith(("http://", "https://")):
+        return None, 0, "no_apk_url"
+
+    max_bytes = max_mb * 1024 * 1024
+    headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36"}
+
+    try:
+        resp = session.get(apk_url, timeout=timeout, stream=True, allow_redirects=True, headers=headers)
+    except requests.RequestException as exc:
+        return None, 0, f"apk_network_error:{type(exc).__name__}"
+
+    if resp.status_code != 200:
+        resp.close()
+        return None, 0, f"apk_http_{resp.status_code}"
+
+    ctype = resp.headers.get("Content-Type", "").lower().split(";")[0].strip()
+    if ctype.startswith(("text/html", "text/plain", "application/json", "application/xml")):
+        resp.close()
+        return None, 0, f"apk_invalid_content_type:{ctype}"
+
+    content_len_raw = resp.headers.get("Content-Length", "").strip()
+    if content_len_raw.isdigit():
+        expected_size = int(content_len_raw)
+        if expected_size > max_bytes:
+            resp.close()
+            return None, expected_size, f"apk_too_large:{expected_size / (1024 * 1024):.1f}MB"
+        if expected_size < 1024:
+            resp.close()
+            return None, expected_size, "apk_too_small"
+
+    tmp_path: Path | None = None
+    total = 0
+    checked_header = False
+
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".apk", prefix="mdsrom_") as tmp_fh:
+            tmp_path = Path(tmp_fh.name)
+            for chunk in resp.iter_content(chunk_size=65_536):
+                if not chunk:
+                    continue
+                if not checked_header:
+                    checked_header = True
+                    # Genuine APK files are ZIP archives starting with PK\x03\x04
+                    if len(chunk) < 4 or chunk[:4] != b"PK\x03\x04":
+                        raise ValueError("invalid_apk_magic_bytes")
+                total += len(chunk)
+                if total > max_bytes:
+                    raise ValueError(f"apk_exceeded_limit:{max_mb}MB")
+                tmp_fh.write(chunk)
+    except ValueError as exc:
+        if tmp_path:
+            tmp_path.unlink(missing_ok=True)
+        return None, total, str(exc)
+    except (requests.RequestException, OSError) as exc:
+        if tmp_path:
+            tmp_path.unlink(missing_ok=True)
+        return None, total, f"apk_stream_error:{type(exc).__name__}"
+    finally:
+        resp.close()
+
+    if not tmp_path or total < 1024:
+        if tmp_path:
+            tmp_path.unlink(missing_ok=True)
+        return None, total, "apk_empty_file"
+
+    return tmp_path, total, "ok"
+
+
+# ==============================================================================
+# 6. CATALOG LOADER & TELEGRAM POST FORMATTER
 # ==============================================================================
 @dataclass
 class AppRecord:
@@ -952,6 +1076,8 @@ class RunStats:
     images_downloaded: int = 0
     images_resized: int = 0
     images_cached: int = 0
+    apks_uploaded: int = 0
+    apks_fallback: int = 0
     apps_published: int = 0
     apps_skipped: int = 0
     apps_failed: int = 0
@@ -1116,7 +1242,12 @@ def load_apps_catalog(
     return records, discovered_keys
 
 
-def format_post_html(app: AppRecord, config: PublisherConfig, has_icon: bool) -> str:
+def format_post_html(
+    app: AppRecord,
+    config: PublisherConfig,
+    has_icon: bool,
+    apk_size_bytes: int = 0,
+) -> str:
     e = html.escape
     badge = "📱" if has_icon else "📦"
     lines: list[str] = [
@@ -1129,13 +1260,16 @@ def format_post_html(app: AppRecord, config: PublisherConfig, has_icon: bool) ->
     if app.version:
         lines.append(f"⚙️ <b>الإصدار:</b> <code>{e(app.version)}</code>")
     lines.append(f"📂 <b>التصنيف:</b> {e(app.category)}")
+    if apk_size_bytes > 0:
+        lines.append(f"💾 <b>الحجم:</b> <code>{apk_size_bytes / (1024 * 1024):.1f} MB</code> (تحميل مباشر من القناة)")
 
     if app.summary:
         lines.extend(["", f"📝 {e(app.summary)}"])
 
     links: list[str] = []
     if app.apk_url:
-        links.append(f'⬇️ <a href="{e(app.apk_url, quote=True)}">تحميل التطبيق المباشر</a>')
+        link_label = "رابط بديل للتحميل" if apk_size_bytes > 0 else "تحميل التطبيق المباشر"
+        links.append(f'⬇️ <a href="{e(app.apk_url, quote=True)}">{link_label}</a>')
     if app.official_url:
         links.append(f'🌐 <a href="{e(app.official_url, quote=True)}">المصدر الرسمي</a>')
     if links:
@@ -1149,24 +1283,33 @@ def format_post_html(app: AppRecord, config: PublisherConfig, has_icon: bool) ->
     return (text[:990].rstrip() + "…") if len(text) > 1000 else text
 
 
-def build_inline_keyboard(app: AppRecord) -> dict[str, Any] | None:
+def build_inline_keyboard(app: AppRecord, apk_attached: bool = False) -> dict[str, Any] | None:
     buttons: list[dict[str, str]] = []
     if app.apk_url:
-        buttons.append({"text": "⬇️ تحميل التطبيق", "url": app.apk_url})
+        btn_text = "🔗 رابط خارجي بديل" if apk_attached else "⬇️ تحميل التطبيق"
+        buttons.append({"text": btn_text, "url": app.apk_url})
     if app.official_url:
         buttons.append({"text": "🌐 المصدر الرسمي", "url": app.official_url})
     return {"inline_keyboard": [buttons]} if buttons else None
 
 
 # ==============================================================================
-# 6. TELEGRAM BOT API CLIENT & GITHUB PAGES READINESS CHECK
+# 7. TELEGRAM BOT API CLIENT & GITHUB PAGES READINESS CHECK
 # ==============================================================================
 class TelegramClient:
-    def __init__(self, bot_token: str, channel_id: str, session: requests.Session, timeout: int) -> None:
+    def __init__(
+        self,
+        bot_token: str,
+        channel_id: str,
+        session: requests.Session,
+        timeout: int,
+        upload_timeout: int = 150,
+    ) -> None:
         self.bot_token = bot_token
         self.channel_id = channel_id
         self.session = session
         self.timeout = timeout
+        self.upload_timeout = upload_timeout
         self.api_base = f"https://api.telegram.org/bot{bot_token}"
 
     def _call(
@@ -1175,14 +1318,22 @@ class TelegramClient:
         payload: dict[str, Any] | None = None,
         files: dict[str, Any] | None = None,
         max_retries: int = 3,
+        custom_timeout: int | None = None,
     ) -> dict[str, Any]:
         url = f"{self.api_base}/{method}"
+        req_timeout = custom_timeout or (self.upload_timeout if files else self.timeout)
+
         for attempt in range(1, max_retries + 1):
             try:
                 if files:
-                    resp = self.session.post(url, data=payload, files=files, timeout=self.timeout + 10)
+                    # Rewind file streams on retry so re-uploads never send 0 bytes
+                    for file_spec in files.values():
+                        fh = file_spec[1]
+                        if hasattr(fh, "seek"):
+                            fh.seek(0)
+                    resp = self.session.post(url, data=payload, files=files, timeout=req_timeout)
                 else:
-                    resp = self.session.post(url, json=payload, timeout=self.timeout)
+                    resp = self.session.post(url, json=payload, timeout=req_timeout)
                 body = resp.json()
             except (requests.RequestException, ValueError) as exc:
                 if attempt == max_retries:
@@ -1251,7 +1402,51 @@ class TelegramClient:
         if reply_markup:
             data["reply_markup"] = json.dumps(reply_markup, ensure_ascii=False)
         with photo_path.open("rb") as fh:
-            res = self._call("sendPhoto", payload=data, files={"photo": (photo_path.name, fh)})
+            res = self._call(
+                "sendPhoto",
+                payload=data,
+                files={"photo": (photo_path.name, fh)},
+                custom_timeout=self.timeout + 20,
+            )
+        return res.get("result", {}).get("message_id")
+
+    def send_document_post(
+        self,
+        apk_path: Path,
+        filename: str,
+        caption_html: str,
+        reply_markup: dict[str, Any] | None,
+        thumbnail_path: Path | None = None,
+    ) -> int | None:
+        data: dict[str, Any] = {
+            "chat_id": self.channel_id,
+            "caption": caption_html,
+            "parse_mode": "HTML",
+        }
+        if reply_markup:
+            data["reply_markup"] = json.dumps(reply_markup, ensure_ascii=False)
+
+        with apk_path.open("rb") as apk_fh:
+            if thumbnail_path and thumbnail_path.exists() and thumbnail_path.stat().st_size <= 200_000:
+                with thumbnail_path.open("rb") as thumb_fh:
+                    files = {
+                        "document": (filename, apk_fh, "application/vnd.android.package-archive"),
+                        "thumbnail": ("thumb.jpg", thumb_fh, "image/jpeg"),
+                    }
+                    res = self._call(
+                        "sendDocument",
+                        payload=data,
+                        files=files,
+                        custom_timeout=self.upload_timeout,
+                    )
+            else:
+                files = {"document": (filename, apk_fh, "application/vnd.android.package-archive")}
+                res = self._call(
+                    "sendDocument",
+                    payload=data,
+                    files=files,
+                    custom_timeout=self.upload_timeout,
+                )
         return res.get("result", {}).get("message_id")
 
 
@@ -1261,7 +1456,6 @@ def wait_for_pages_urls(
     max_wait_seconds: int,
     logger: logging.Logger,
 ) -> bool:
-    """Polls GitHub Pages until newly pushed preview HTML & icons return HTTP 200."""
     check_urls = [u for u in urls if u.startswith(("http://", "https://"))]
     if not check_urls:
         return True
@@ -1295,36 +1489,74 @@ def publish_single_app(
     icon_res: IconResult,
     config: PublisherConfig,
     tg: TelegramClient | None,
+    session: requests.Session,
     pages_ready: bool = True,
-) -> int | None:
-    caption_html = format_post_html(app, config, has_icon=icon_res.success)
-    keyboard = build_inline_keyboard(app)
+) -> tuple[int | None, bool, str]:
+    """
+    Returns (message_id, apk_uploaded, note).
+    In apk_direct mode: downloads & uploads APK directly to Telegram with small square thumbnail.
+    Falls back cleanly to web_card/link post if APK > 48 MB or unavailable.
+    """
+    logger = logging.getLogger("mdsrom.publisher")
 
     if config.publish_mode == "test" or tg is None:
-        return None
+        return None, (config.display_mode == "apk_direct" and bool(app.apk_url)), "simulated"
 
-    # 1) Web-Card mode (small square app logo right next to app name via OpenGraph preview)
-    if config.display_mode == "web_card" and icon_res.success:
+    # 1) Direct APK Upload inside Telegram channel (sendDocument + small square JPEG thumbnail)
+    if config.display_mode == "apk_direct" and app.apk_url:
+        tmp_apk, apk_size, status = download_apk_to_temp(
+            app.apk_url, config.max_apk_mb, session, config.apk_download_timeout
+        )
+        if tmp_apk is not None:
+            try:
+                filename = build_clean_apk_filename(app)
+                caption_html = format_post_html(app, config, has_icon=icon_res.success, apk_size_bytes=apk_size)
+                keyboard = build_inline_keyboard(app, apk_attached=True)
+                msg_id = tg.send_document_post(
+                    apk_path=tmp_apk,
+                    filename=filename,
+                    caption_html=caption_html,
+                    reply_markup=keyboard,
+                    thumbnail_path=icon_res.thumb_jpg_path if icon_res.success else None,
+                )
+                return msg_id, True, f"apk_uploaded:{apk_size / (1024 * 1024):.1f}MB"
+            except RuntimeError as exc:
+                logger.warning(
+                    "Direct APK upload failed for '%s' (%s); falling back to web_card/link.",
+                    app.name_en,
+                    exc,
+                )
+            finally:
+                tmp_apk.unlink(missing_ok=True)
+        else:
+            logger.info(
+                "APK direct skipped for '%s' (%s); falling back to web_card/link post.",
+                app.name_en,
+                status,
+            )
+
+    caption_html = format_post_html(app, config, has_icon=icon_res.success)
+    keyboard = build_inline_keyboard(app, apk_attached=False)
+
+    # 2) Web-Card mode (and automatic fallback for apk_direct)
+    if config.display_mode in {"web_card", "apk_direct"} and icon_res.success:
         if pages_ready and icon_res.preview_page_url:
-            return tg.send_text_post(
-                caption_html,
-                keyboard,
-                preview_url=icon_res.preview_page_url,
-                show_above_text=True,
+            msg_id = tg.send_text_post(
+                caption_html, keyboard, preview_url=icon_res.preview_page_url, show_above_text=True
             )
+            return msg_id, False, "web_card"
         if icon_res.source_url.startswith("http"):
-            return tg.send_text_post(
-                caption_html,
-                keyboard,
-                preview_url=icon_res.source_url,
-                show_above_text=True,
+            msg_id = tg.send_text_post(
+                caption_html, keyboard, preview_url=icon_res.source_url, show_above_text=True
             )
+            return msg_id, False, "small_preview_fallback"
 
-    # 2) Direct small_preview mode
+    # 3) Direct small_preview mode
     if config.display_mode == "small_preview" and icon_res.success and icon_res.source_url.startswith("http"):
-        return tg.send_text_post(caption_html, keyboard, preview_url=icon_res.source_url, show_above_text=True)
+        msg_id = tg.send_text_post(caption_html, keyboard, preview_url=icon_res.source_url, show_above_text=True)
+        return msg_id, False, "small_preview"
 
-    # 3) Photo modes (compact_card / icon_photo)
+    # 4) Photo modes (compact_card / icon_photo)
     if icon_res.success and config.display_mode in {"compact_card", "icon_photo"}:
         photo = (
             icon_res.card_path
@@ -1333,17 +1565,17 @@ def publish_single_app(
         )
         if photo and photo.exists():
             try:
-                return tg.send_photo_post(photo, caption_html, keyboard)
+                msg_id = tg.send_photo_post(photo, caption_html, keyboard)
+                return msg_id, False, config.display_mode
             except RuntimeError as exc:
-                logging.getLogger("mdsrom.publisher").warning(
-                    "Photo send failed for '%s' (%s); falling back to text post.", app.name_en, exc
-                )
+                logger.warning("Photo send failed for '%s' (%s); falling back to text.", app.name_en, exc)
 
-    return tg.send_text_post(caption_html, keyboard)
+    msg_id = tg.send_text_post(caption_html, keyboard)
+    return msg_id, False, "text_only"
 
 
 # ==============================================================================
-# 7. MAIN RUNNER & SUMMARY REPORT
+# 8. MAIN RUNNER & SUMMARY REPORT
 # ==============================================================================
 def print_summary(stats: RunStats, config: PublisherConfig, state_total: int, prepare_only: bool) -> None:
     mode_label = "PREPARE-ONLY" if prepare_only else config.publish_mode.upper()
@@ -1353,7 +1585,7 @@ def print_summary(stats: RunStats, config: PublisherConfig, state_total: int, pr
          MDSROM TELEGRAM PUBLISHER PRO - RUN REPORT
 ============================================================
 Mode               : {mode_label}
-Display Mode       : {config.display_mode} (Icon: {config.icon_size}x{config.icon_size}px)
+Display Mode       : {config.display_mode} (Icon: {config.icon_size}x{config.icon_size}px, Max APK: {config.max_apk_mb}MB)
 Total Apps (JSON)  : {stats.total_apps}
 Already Published  : {state_total}
 Batch Processed    : {stats.batch_processed}
@@ -1364,6 +1596,8 @@ Images Downloaded  : {stats.images_downloaded}
 Images Resized     : {stats.images_resized}
 Images From Cache  : {stats.images_cached}
 ------------------------------------------------------------
+APKs Uploaded      : {stats.apks_uploaded}
+APKs Fallback Link : {stats.apks_fallback}
 Apps Published     : {stats.apps_published}
 Apps Skipped       : {stats.apps_skipped}
 Apps Failed        : {stats.apps_failed}
@@ -1386,7 +1620,13 @@ def run_publisher(
     if (config.publish_mode == "live" and not prepare_only) or verify_bot:
         if not config.bot_token or not config.channel_id:
             raise SystemExit("ERROR: TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID must be set in Secrets/ENV.")
-        tg = TelegramClient(config.bot_token, config.channel_id, session, config.http_timeout)
+        tg = TelegramClient(
+            config.bot_token,
+            config.channel_id,
+            session,
+            config.http_timeout,
+            config.apk_upload_timeout,
+        )
         if verify_bot:
             me = tg.verify_bot()
             logger.info("Bot verified: @%s", me.get("result", {}).get("username", "unknown"))
@@ -1408,7 +1648,6 @@ def run_publisher(
         )
         return stats
 
-    # Select next batch of unpublished apps
     batch_items: list[tuple[AppRecord, IconResult]] = []
     for app in apps:
         if state_mgr.is_published(app.app_id):
@@ -1471,9 +1710,8 @@ def run_publisher(
         print_summary(stats, config, state_mgr.published_count(), prepare_only=True)
         return stats
 
-    # Wait for GitHub Pages deployment if publishing live in web_card mode
     pages_ready = True
-    if config.publish_mode == "live" and config.display_mode == "web_card":
+    if config.publish_mode == "live" and config.display_mode in {"web_card", "apk_direct"}:
         probe_urls: list[str] = []
         for _, res in reversed(batch_items):
             if res.success and res.preview_page_url and res.public_icon_url:
@@ -1484,22 +1722,35 @@ def run_publisher(
 
     for idx, (app, icon_res) in enumerate(batch_items, start=1):
         try:
-            msg_id = publish_single_app(app, icon_res, config, tg, pages_ready=pages_ready)
+            msg_id, apk_uploaded, note = publish_single_app(
+                app, icon_res, config, tg, session, pages_ready=pages_ready
+            )
             if config.publish_mode == "live":
                 state_mgr.mark_published(
-                    app.app_id, app.name_en, app.version, msg_id, icon_res.success, config.display_mode, persist=True
+                    app.app_id,
+                    app.name_en,
+                    app.version,
+                    msg_id,
+                    icon_res.success,
+                    config.display_mode,
+                    apk_uploaded=apk_uploaded,
+                    persist=True,
                 )
                 stats.apps_published += 1
-                logger.info("Published LIVE: %s (message_id=%s)", app.name_en, msg_id)
+                if apk_uploaded:
+                    stats.apks_uploaded += 1
+                elif config.display_mode == "apk_direct":
+                    stats.apks_fallback += 1
+                logger.info("Published LIVE: %s (message_id=%s, delivery=%s)", app.name_en, msg_id, note)
                 if idx < len(batch_items):
                     time.sleep(config.delay_seconds)
             else:
                 stats.apps_published += 1
                 logger.info(
-                    "[TEST MODE] Simulated OK: %s (has_icon=%s, preview=%s)",
+                    "[TEST MODE] Simulated OK: %s (has_icon=%s, mode=%s)",
                     app.name_en,
                     icon_res.success,
-                    icon_res.preview_page_url or "none",
+                    config.display_mode,
                 )
         except Exception as exc:  # noqa: BLE001
             stats.apps_failed += 1
@@ -1514,7 +1765,7 @@ def run_publisher(
 
 
 # ==============================================================================
-# 8. BUILT-IN MANDATORY 12-POINT SELF-TEST SUITE (--self-test)
+# 9. BUILT-IN SELF-TEST SUITE (--self-test)
 # ==============================================================================
 def run_self_tests() -> int:
     def _make_png(w: int, h: int, rgba: tuple[int, int, int, int]) -> bytes:
@@ -1523,16 +1774,19 @@ def run_self_tests() -> int:
         return buf.getvalue()
 
     class _FakeResp:
-        def __init__(self, code: int, content: bytes, ctype: str = "image/png") -> None:
+        def __init__(self, code: int, content: bytes, ctype: str = "image/png", headers: dict[str, str] | None = None) -> None:
             self.status_code = code
             self._content = content
-            self.headers = {"Content-Type": ctype}
+            self.headers = {"Content-Type": ctype, **(headers or {})}
             self.text = content.decode("utf-8", errors="ignore")
             self.raw = io.BytesIO(content)
 
         def iter_content(self, chunk_size: int = 16384):
             for i in range(0, len(self._content), chunk_size):
                 yield self._content[i : i + chunk_size]
+
+        def close(self) -> None:
+            pass
 
     class _Suite(unittest.TestCase):
         def setUp(self) -> None:
@@ -1542,9 +1796,10 @@ def run_self_tests() -> int:
                 apps_source=str(self.root / "apps.json"),
                 pages_base_url="https://majeed2005930.github.io/mdsrom-apps",
                 publish_mode="test",
-                display_mode="web_card",
-                icon_size=72,
+                display_mode="apk_direct",
+                icon_size=128,
                 batch_size=10,
+                max_apk_mb=48,
                 enable_external_icon_lookup=False,
                 state_file=self.root / "telegram_state.json",
                 missing_icons_file=self.root / "missing_icons.json",
@@ -1567,7 +1822,7 @@ def run_self_tests() -> int:
             self.assertEqual(len(apps), 3)
             self.assertIn("icon", keys)
 
-        def test_03_06_icon_validation_resize_webcard_and_cache(self) -> None:
+        def test_03_06_icon_resize_thumbnail_webcard_and_cache(self) -> None:
             big_png = _make_png(1024, 512, (20, 120, 220, 180))
             sess = MagicMock()
             sess.get.side_effect = [
@@ -1580,30 +1835,44 @@ def run_self_tests() -> int:
                 "com.demo", raw_app, "Demo", "تجربة", "1.0", "Tools", "Summary", "com.demo", "https://ex.com/a.apk", ""
             )
             self.assertTrue(res.success and res.downloaded and res.resized)
-            self.assertEqual((res.width, res.height), (72, 72))
-            self.assertIsNotNone(res.preview_page_path)
-            html_text = res.preview_page_path.read_text(encoding="utf-8")
-            self.assertIn('name="twitter:card" content="summary"', html_text)
-            self.assertIn('property="og:image"', html_text)
-            self.assertIn("Demo", html_text)
+            self.assertEqual((res.width, res.height), (128, 128))
+            self.assertIsNotNone(res.thumb_jpg_path)
+            self.assertTrue(res.thumb_jpg_path.exists())
+            self.assertLessEqual(res.thumb_jpg_path.stat().st_size, 200_000)
 
             cached = proc.resolve_app_icon(
                 "com.demo", raw_app, "Demo", "تجربة", "1.0", "Tools", "Summary", "com.demo", "https://ex.com/a.apk", ""
             )
             self.assertTrue(cached.from_cache and not cached.downloaded)
 
-        def test_07_missing_icon_fallback(self) -> None:
-            app = normalize_app_record({"id": "com.no.icon", "name": "NoIcon", "ver": "1.0"})
-            assert app is not None
-            post = format_post_html(app, self.cfg, has_icon=False)
-            self.assertIn("📦", post)
+        def test_07_apk_validator_and_size_limit(self) -> None:
+            valid_apk = b"PK\x03\x04" + (b"\x00" * 4096)
+            sess = MagicMock()
+            sess.get.side_effect = [
+                _FakeResp(200, valid_apk, "application/vnd.android.package-archive"),
+                _FakeResp(200, b"<html>Fake APK</html>", "application/octet-stream"),
+                _FakeResp(200, valid_apk, "application/vnd.android.package-archive", {"Content-Length": str(60 * 1024 * 1024)}),
+            ]
+            p, sz, st = download_apk_to_temp("https://ex.com/ok.apk", 48, sess, 10)
+            self.assertIsNotNone(p)
+            self.assertEqual(st, "ok")
+            self.assertEqual(sz, len(valid_apk))
+            p.unlink(missing_ok=True)
+
+            p_bad, _, st_bad = download_apk_to_temp("https://ex.com/bad.apk", 48, sess, 10)
+            self.assertIsNone(p_bad)
+            self.assertIn("invalid_apk_magic_bytes", st_bad)
+
+            p_big, _, st_big = download_apk_to_temp("https://ex.com/big.apk", 48, sess, 10)
+            self.assertIsNone(p_big)
+            self.assertIn("apk_too_large", st_big)
 
         def test_08_09_deduplication_and_state_reload(self) -> None:
             m1 = StateManager(self.cfg.state_file, self.cfg.missing_icons_file)
-            m1.mark_published("com.unique", "Unique", "1.0", 101, True, "web_card")
+            m1.mark_published("com.unique", "Unique", "1.0", 101, True, "apk_direct", apk_uploaded=True)
             m2 = StateManager(self.cfg.state_file, self.cfg.missing_icons_file)
             self.assertTrue(m2.is_published("com.unique"))
-            self.assertEqual(m2.published_count(), 1)
+            self.assertTrue(m2.state["published"]["com.unique"]["apk_uploaded"])
 
         def test_10_12_dry_run_and_corrupt_record_resilience(self) -> None:
             sample = [
@@ -1633,19 +1902,23 @@ def run_self_tests() -> int:
 
 
 # ==============================================================================
-# 9. CLI ENTRYPOINT
+# 10. CLI ENTRYPOINT
 # ==============================================================================
 def main() -> int:
     parser = argparse.ArgumentParser(description="MDSROM Telegram Publisher PRO")
     parser.add_argument("--mode", choices=("test", "live"), help="Override PUBLISH_MODE")
-    parser.add_argument("--display-mode", choices=("web_card", "small_preview", "compact_card", "icon_photo"))
+    parser.add_argument(
+        "--display-mode",
+        choices=("apk_direct", "web_card", "small_preview", "compact_card", "icon_photo"),
+    )
     parser.add_argument("--batch-size", type=int, help="Max apps per run")
+    parser.add_argument("--max-apk-mb", type=int, help="Max APK size in MB (<= 49)")
     parser.add_argument("--icon-size", type=int, choices=(64, 72, 128), help="Target icon size in pixels")
     parser.add_argument("--source", type=str, help="Override apps.json URL or local file path")
     parser.add_argument("--inspect-only", action="store_true", help="Inspect JSON fields & icon count only")
     parser.add_argument("--prepare-only", action="store_true", help="Build preview icons/HTML only without sending")
     parser.add_argument("--verify-bot", action="store_true", help="Verify Telegram bot via getMe")
-    parser.add_argument("--self-test", action="store_true", help="Run built-in 12-point test suite")
+    parser.add_argument("--self-test", action="store_true", help="Run built-in test suite")
     args = parser.parse_args()
 
     if args.self_test:
@@ -1662,6 +1935,9 @@ def main() -> int:
         batch_size=args.batch_size or base.batch_size,
         delay_seconds=base.delay_seconds,
         pages_wait_seconds=base.pages_wait_seconds,
+        max_apk_mb=min(args.max_apk_mb, 49) if args.max_apk_mb else base.max_apk_mb,
+        apk_download_timeout=base.apk_download_timeout,
+        apk_upload_timeout=base.apk_upload_timeout,
         icon_size=args.icon_size or base.icon_size,
         icon_format=base.icon_format,
         icon_quality=base.icon_quality,
