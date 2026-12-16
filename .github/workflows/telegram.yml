@@ -16,7 +16,7 @@ on:
       batch_size:
         description: "Number of apps to process in this run"
         required: true
-        default: "15"
+        default: "20"
         type: string
       display_mode:
         description: "Delivery mode (apk_direct = direct APK file + small logo in Telegram)"
@@ -54,7 +54,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -92,7 +92,7 @@ jobs:
           APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
           DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'apk_direct' }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
         run: |
@@ -101,13 +101,28 @@ jobs:
             git config user.name "MDSROM Publisher Bot"
             git config user.email "actions@users.noreply.github.com"
             mkdir -p tg_previews
-            git add tg_previews
+            touch missing_icons.json
+            git add tg_previews missing_icons.json
             if git diff --cached --quiet; then
               echo "No new preview cards to push."
             else
               git commit -m "chore(telegram): publish web preview cards"
-              git pull --rebase origin "${{ github.ref_name }}"
-              git push origin "HEAD:${{ github.ref_name }}"
+              PUSHED=0
+              for i in 1 2 3 4 5; do
+                if git fetch origin "${{ github.ref_name }}" \
+                   && git rebase --autostash -X theirs "origin/${{ github.ref_name }}" \
+                   && git push origin "HEAD:${{ github.ref_name }}"; then
+                  PUSHED=1
+                  break
+                fi
+                git rebase --abort 2>/dev/null || true
+                echo "Git push retry $i/5 failed; retrying..."
+                sleep $((i * 3))
+              done
+              if [ "$PUSHED" -ne 1 ]; then
+                echo "ERROR: Failed to push preview cards after 5 attempts."
+                exit 1
+              fi
             fi
           fi
 
@@ -118,7 +133,7 @@ jobs:
           APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
           DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'apk_direct' }}
           MAX_APK_MB: ${{ github.event.inputs.max_apk_mb || '48' }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
@@ -131,12 +146,27 @@ jobs:
         run: |
           git config user.name "MDSROM Publisher Bot"
           git config user.email "actions@users.noreply.github.com"
+          mkdir -p tg_previews
           touch telegram_state.json missing_icons.json
-          git add telegram_state.json missing_icons.json
+          git add telegram_state.json missing_icons.json tg_previews
           if git diff --cached --quiet; then
             echo "No state changes to commit."
           else
             git commit -m "chore(telegram): update published state and icon report [skip ci]"
-            git pull --rebase origin "${{ github.ref_name }}"
-            git push origin "HEAD:${{ github.ref_name }}"
+            PUSHED=0
+            for i in 1 2 3 4 5; do
+              if git fetch origin "${{ github.ref_name }}" \
+                 && git rebase --autostash -X theirs "origin/${{ github.ref_name }}" \
+                 && git push origin "HEAD:${{ github.ref_name }}"; then
+                PUSHED=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              echo "Git push retry $i/5 failed; retrying..."
+              sleep $((i * 3))
+            done
+            if [ "$PUSHED" -ne 1 ]; then
+              echo "ERROR: Failed to push state after 5 attempts."
+              exit 1
+            fi
           fi
