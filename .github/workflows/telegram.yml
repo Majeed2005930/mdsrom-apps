@@ -16,27 +16,33 @@ on:
       batch_size:
         description: "Number of apps to process in this run"
         required: true
-        default: "20"
+        default: "15"
         type: string
       display_mode:
-        description: "Telegram icon display layout (web_card = small square logo next to name)"
+        description: "Delivery mode (apk_direct = direct APK file + small logo in Telegram)"
         required: true
-        default: "web_card"
+        default: "apk_direct"
         type: choice
         options:
+          - apk_direct
           - web_card
           - small_preview
           - compact_card
           - icon_photo
-      icon_size:
-        description: "Resized icon dimension (pixels)"
+      max_apk_mb:
+        description: "Max APK size in MB for direct Telegram upload (Telegram Bot limit: 50MB)"
         required: true
-        default: "72"
+        default: "48"
+        type: string
+      icon_size:
+        description: "Resized icon/thumbnail dimension (pixels)"
+        required: true
+        default: "128"
         type: choice
         options:
+          - "128"
           - "72"
           - "64"
-          - "128"
 
 permissions:
   contents: write
@@ -48,7 +54,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -73,24 +79,24 @@ jobs:
           path: |
             .cache/icons
             .cache/cards
-          key: mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '72' }}-${{ github.run_id }}
+          key: mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '128' }}-${{ github.run_id }}
           restore-keys: |
-            mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '72' }}-
+            mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '128' }}-
             mdsrom-icons-${{ runner.os }}-
 
-      - name: Run built-in 12-point self-tests
+      - name: Run built-in self-tests
         run: python telegram_publisher.py --self-test
 
-      - name: Prepare and deploy web preview cards to GitHub Pages
+      - name: Prepare web preview cards (for web_card & >48MB fallback)
         env:
           APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
-          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'web_card' }}
-          ICON_SIZE: ${{ github.event.inputs.icon_size || '72' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
+          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'apk_direct' }}
+          ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
         run: |
-          if [ "$PUBLISH_MODE" = "live" ] && [ "$DISPLAY_MODE" = "web_card" ]; then
+          if [ "$PUBLISH_MODE" = "live" ] && { [ "$DISPLAY_MODE" = "web_card" ] || [ "$DISPLAY_MODE" = "apk_direct" ]; }; then
             python telegram_publisher.py --prepare-only
             git config user.name "MDSROM Publisher Bot"
             git config user.email "actions@users.noreply.github.com"
@@ -112,9 +118,10 @@ jobs:
           APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
-          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'web_card' }}
-          ICON_SIZE: ${{ github.event.inputs.icon_size || '72' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
+          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'apk_direct' }}
+          MAX_APK_MB: ${{ github.event.inputs.max_apk_mb || '48' }}
+          ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
           DELAY_SECONDS: "3.5"
           PAGES_WAIT_SECONDS: "150"
         run: python telegram_publisher.py
