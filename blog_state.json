@@ -1,6 +1,6 @@
 {
   "initialized": true,
-  "last_checked": "2026-12-16T23:28:15+00:00",
+  "last_checked": "2026-12-17T00:06:34+00:00",
   "published_posts": {
     "tag:blogger.com,1999:blog-3917475931262154615.post-1367926593094110440": {
       "title": "حل مشكلة التحقق من حساب Google بعد الفورمات FRP على هواتف Android 2026",
@@ -33,16 +33,22 @@
       "recorded_at": "2026-12-16T23:28:15+00:00"
     },
     "tag:blogger.com,1999:blog-3917475931262154615.post-7925137504536371951": {
+      "kind": "post",
       "title": "ADB & Fastboot Tools 2026 – Official Download & Installation Guide",
       "url": "https://majeedalgwdi.blogspot.com/2026/12/adb-fastboot-tools-2026.html",
-      "seeded": true,
-      "recorded_at": "2026-12-16T23:28:15+00:00"
+      "apk_url": "",
+      "message_id": 83,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:06:34+00:00"
     },
     "tag:blogger.com,1999:blog-3917475931262154615.post-776674069582179491": {
+      "kind": "post",
       "title": "Android USB Drivers 2026 – Official Downloads for All Brands | تعريفات USB لجميع هواتف Android",
       "url": "https://majeedalgwdi.blogspot.com/2026/12/android-usb-drivers-2026-official.html",
-      "seeded": true,
-      "recorded_at": "2026-12-16T23:28:15+00:00"
+      "apk_url": "",
+      "message_id": 82,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:06:30+00:00"
     }
   }
 }
