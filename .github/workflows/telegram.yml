@@ -2,11 +2,12 @@ name: MDSROM Telegram Publisher PRO
 
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    # Checks every 3 hours for famous apps & new version updates ONLY
+    - cron: "0 */3 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: "Execution mode (test = dry run, live = publish)"
+        description: "Execution mode (test = preview list without sending, live = publish)"
         required: true
         default: "live"
         type: choice
@@ -14,9 +15,30 @@ on:
           - test
           - live
       batch_size:
-        description: "Number of apps to process in this run"
+        description: "Max famous apps/updates to publish in this run"
         required: true
-        default: "20"
+        default: "15"
+        type: string
+      strict_popular_only:
+        description: "Publish ONLY famous, most-searched & most-downloaded apps (block all obscure apps)"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      republish_on_update:
+        description: "Automatically republish famous apps whenever a newer version update is released"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      extra_popular_apps:
+        description: "Optional extra exact app names or package IDs (comma-separated)"
+        required: false
+        default: ""
         type: string
       display_mode:
         description: "Delivery mode (apk_direct = direct APK file + small logo in Telegram)"
@@ -92,7 +114,10 @@ jobs:
           APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
+          STRICT_POPULAR_ONLY: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.strict_popular_only || 'true') }}
+          REPUBLISH_ON_UPDATE: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.republish_on_update || 'true') }}
+          EXTRA_POPULAR_APPS: ${{ github.event.inputs.extra_popular_apps || '' }}
           DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'apk_direct' }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
         run: |
@@ -116,7 +141,6 @@ jobs:
                   break
                 fi
                 git rebase --abort 2>/dev/null || true
-                echo "Git push retry $i/5 failed; retrying..."
                 sleep $((i * 3))
               done
               if [ "$PUSHED" -ne 1 ]; then
@@ -133,8 +157,11 @@ jobs:
           APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event.inputs.batch_size || '20' }}
-          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'apk_direct' }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
+          STRICT_POPULAR_ONLY: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.strict_popular_only || 'true') }}
+          REPUBLISH_ON_UPDATE: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.republish_on_update || 'true') }}
+          EXTRA_POPULAR_APPS: ${{ github.event.inputs.extra_popular_apps || '' }}
+          DISPLAY_MODE: ${{ github.event_name == 'schedule' && 'apk_direct' || (github.event.inputs.display_mode || 'apk_direct') }}
           MAX_APK_MB: ${{ github.event.inputs.max_apk_mb || '48' }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
           DELAY_SECONDS: "3.5"
@@ -162,7 +189,6 @@ jobs:
                 break
               fi
               git rebase --abort 2>/dev/null || true
-              echo "Git push retry $i/5 failed; retrying..."
               sleep $((i * 3))
             done
             if [ "$PUSHED" -ne 1 ]; then
