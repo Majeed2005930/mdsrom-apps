@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-17T12:33:20+00:00",
-  "count": 10,
+  "last_updated": "2026-12-17T18:28:34+00:00",
+  "count": 11,
   "apps": {
     "itkach.aard2": {
       "name": "Aard 2",
@@ -73,6 +73,13 @@
       "checked_urls": [],
       "reason": "no_icon_url_found",
       "recorded_at": "2026-12-17T12:33:20+00:00"
+    },
+    "com.example.muzei.muzeiartvee": {
+      "name": "Artvee for Muzei",
+      "package": "com.example.muzei.muzeiartvee",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T18:28:34+00:00"
     }
   }
 }
