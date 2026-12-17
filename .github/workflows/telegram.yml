@@ -2,8 +2,8 @@ name: MDSROM Telegram Publisher PRO
 
 on:
   schedule:
-    # Checks every 3 hours for famous apps & new version updates ONLY
-    - cron: "0 */3 * * *"
+    # Updates global famous apps & publishes new apps/version updates every 6 hours
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -15,18 +15,15 @@ on:
           - test
           - live
       batch_size:
-        description: "Max famous apps/updates to publish in this run"
+        description: "Max famous global apps/updates to publish in this run"
         required: true
         default: "15"
         type: string
-      strict_popular_only:
-        description: "Publish ONLY famous, most-searched & most-downloaded apps (block all obscure apps)"
+      max_app_mb:
+        description: "Max app size in MB to include in popular catalog (e.g. 200 or 250)"
         required: true
-        default: "true"
-        type: choice
-        options:
-          - "true"
-          - "false"
+        default: "250"
+        type: string
       republish_on_update:
         description: "Automatically republish famous apps whenever a newer version update is released"
         required: true
@@ -35,13 +32,8 @@ on:
         options:
           - "true"
           - "false"
-      extra_popular_apps:
-        description: "Optional extra exact app names or package IDs (comma-separated)"
-        required: false
-        default: ""
-        type: string
       display_mode:
-        description: "Delivery mode (apk_direct = direct APK file + small logo in Telegram)"
+        description: "Delivery mode (apk_direct = direct APK <=48MB, small-logo card + direct link for >48MB)"
         required: true
         default: "apk_direct"
         type: choice
@@ -49,10 +41,8 @@ on:
           - apk_direct
           - web_card
           - small_preview
-          - compact_card
-          - icon_photo
       max_apk_mb:
-        description: "Max APK size in MB for direct Telegram upload (Telegram Bot limit: 50MB)"
+        description: "Max APK size in MB for direct Telegram upload (Telegram Bot API limit: 50MB)"
         required: true
         default: "48"
         type: string
@@ -106,19 +96,25 @@ jobs:
             mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '128' }}-
             mdsrom-icons-${{ runner.os }}-
 
-      - name: Run built-in self-tests
+      - name: Update Global Popular Apps Catalog (popular_apps.json)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          POPULAR_JSON_FILE: "popular_apps.json"
+          MAX_APP_MB: ${{ github.event_name == 'schedule' && '250' || (github.event.inputs.max_app_mb || '250') }}
+        run: python update_popular.py
+
+      - name: Run built-in publisher self-tests
         run: python telegram_publisher.py --self-test
 
-      - name: Prepare web preview cards (for web_card & >48MB fallback)
+      - name: Prepare small-logo web preview cards (for >48MB apps & web_card)
         env:
-          APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
+          APPS_JSON_URL: "popular_apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
           BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
-          STRICT_POPULAR_ONLY: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.strict_popular_only || 'true') }}
+          STRICT_POPULAR_ONLY: "false"
           REPUBLISH_ON_UPDATE: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.republish_on_update || 'true') }}
-          EXTRA_POPULAR_APPS: ${{ github.event.inputs.extra_popular_apps || '' }}
-          DISPLAY_MODE: ${{ github.event.inputs.display_mode || 'apk_direct' }}
+          DISPLAY_MODE: ${{ github.event_name == 'schedule' && 'apk_direct' || (github.event.inputs.display_mode || 'apk_direct') }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
         run: |
           if [ "$PUBLISH_MODE" = "live" ] && { [ "$DISPLAY_MODE" = "web_card" ] || [ "$DISPLAY_MODE" = "apk_direct" ]; }; then
@@ -126,12 +122,12 @@ jobs:
             git config user.name "MDSROM Publisher Bot"
             git config user.email "actions@users.noreply.github.com"
             mkdir -p tg_previews
-            touch missing_icons.json
-            git add tg_previews missing_icons.json
+            touch popular_apps.json missing_icons.json
+            git add popular_apps.json tg_previews missing_icons.json
             if git diff --cached --quiet; then
-              echo "No new preview cards to push."
+              echo "No new popular catalog or preview cards to push."
             else
-              git commit -m "chore(telegram): publish web preview cards"
+              git commit -m "chore(telegram): update global popular apps & preview cards"
               PUSHED=0
               for i in 1 2 3 4 5; do
                 if git fetch origin "${{ github.ref_name }}" \
@@ -150,17 +146,16 @@ jobs:
             fi
           fi
 
-      - name: Run MDSROM Telegram Publisher
+      - name: Publish Global Popular Apps & Updates to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          APPS_JSON_URL: "https://majeed2005930.github.io/mdsrom-apps/apps.json"
+          APPS_JSON_URL: "popular_apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
           BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
-          STRICT_POPULAR_ONLY: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.strict_popular_only || 'true') }}
+          STRICT_POPULAR_ONLY: "false"
           REPUBLISH_ON_UPDATE: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.republish_on_update || 'true') }}
-          EXTRA_POPULAR_APPS: ${{ github.event.inputs.extra_popular_apps || '' }}
           DISPLAY_MODE: ${{ github.event_name == 'schedule' && 'apk_direct' || (github.event.inputs.display_mode || 'apk_direct') }}
           MAX_APK_MB: ${{ github.event.inputs.max_apk_mb || '48' }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
@@ -168,26 +163,26 @@ jobs:
           PAGES_WAIT_SECONDS: "150"
         run: python telegram_publisher.py
 
-      - name: Persist telegram_state.json and missing_icons.json
+      - name: Persist state and popular_apps.json safely
         if: always()
         run: |
           git config user.name "MDSROM Publisher Bot"
           git config user.email "actions@users.noreply.github.com"
           mkdir -p tg_previews
-          touch telegram_state.json missing_icons.json
-          git add telegram_state.json missing_icons.json tg_previews
+          touch popular_apps.json telegram_state.json missing_icons.json
+          git add popular_apps.json telegram_state.json missing_icons.json tg_previews
           if git diff --cached --quiet; then
             echo "No state changes to commit."
           else
-            git commit -m "chore(telegram): update published state and icon report [skip ci]"
+            git commit -m "chore(telegram): update global popular state [skip ci]"
             PUSHED=0
             for i in 1 2 3 4 5; do
               if git fetch origin "${{ github.ref_name }}" \
                  && git rebase --autostash -X theirs "origin/${{ github.ref_name }}" \
                  && git push origin "HEAD:${{ github.ref_name }}"; then
-                PUSHED=1
-                break
-              fi
+                  PUSHED=1
+                  break
+                fi
               git rebase --abort 2>/dev/null || true
               sleep $((i * 3))
             done
