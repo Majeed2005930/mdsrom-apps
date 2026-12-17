@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T14:42:05+00:00",
+  "last_updated": "2026-12-17T16:32:54+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2000,6 +2000,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T14:42:05+00:00"
+    },
+    "zip.arcanum": {
+      "name": "Arcanum",
+      "version": "1.7.1",
+      "message_id": 260,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:30:54+00:00"
+    },
+    "de.neuwirthinformatik.alexander.archerystats": {
+      "name": "ArcheryStats",
+      "version": "2.0.6",
+      "message_id": 261,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:00+00:00"
+    },
+    "com.armanmaurya.archiv": {
+      "name": "Archiv",
+      "version": "0.2.0",
+      "message_id": 262,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:08+00:00"
+    },
+    "org.archivekeep.ArchiveKeep": {
+      "name": "ArchiveKeep",
+      "version": "0.9.0",
+      "message_id": 263,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:12+00:00"
+    },
+    "com.kanedias.archforums": {
+      "name": "Archlinux Forums",
+      "version": "1.2.8",
+      "message_id": 264,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:19+00:00"
+    },
+    "com.jtmcn.archwiki.viewer": {
+      "name": "ArchWiki Viewer",
+      "version": "1.0.14",
+      "message_id": 265,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:25+00:00"
+    },
+    "com.donnnno.arcticons": {
+      "name": "Arcticons",
+      "version": "15.4.7",
+      "message_id": 266,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:29+00:00"
+    },
+    "com.donnnno.arcticons.light": {
+      "name": "Arcticons Black",
+      "version": "15.4.7",
+      "message_id": 267,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:33+00:00"
+    },
+    "com.donnnno.arcticons.daynight": {
+      "name": "Arcticons Day & Night",
+      "version": "15.4.7",
+      "message_id": 268,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:43+00:00"
+    },
+    "com.donnnno.arcticons.you": {
+      "name": "Arcticons Material You",
+      "version": "15.4.7",
+      "message_id": 269,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:53+00:00"
+    },
+    "app.areada": {
+      "name": "Areada",
+      "version": "1.1.4",
+      "message_id": 270,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:31:58+00:00"
+    },
+    "com.hermesagent.hermes_android": {
+      "name": "Ares - formerly Hermes Android",
+      "version": "5.2.4",
+      "message_id": 271,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:02+00:00"
+    },
+    "dev.argus": {
+      "name": "Argus",
+      "version": "0.8.0",
+      "message_id": 272,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:07+00:00"
+    },
+    "com.poppingmoon.aria": {
+      "name": "Aria for Misskey",
+      "version": "1.5.17",
+      "message_id": 273,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:11+00:00"
+    },
+    "com.gianlu.aria2android": {
+      "name": "Aria2Android",
+      "version": "2.7.0",
+      "message_id": 274,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:15+00:00"
+    },
+    "com.gianlu.aria2app": {
+      "name": "Aria2App",
+      "version": "5.10.0",
+      "message_id": 275,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:23+00:00"
+    },
+    "org.woheller69.arity": {
+      "name": "ArityCalc",
+      "version": "1.59",
+      "message_id": 276,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:29+00:00"
+    },
+    "org.arkikeskus.launcher": {
+      "name": "ARK-Launcher",
+      "version": "1.4.0",
+      "message_id": 277,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:35+00:00"
+    },
+    "io.github.kotchwane.arkitekturo": {
+      "name": "Arkitekturo – Viollet-le-Duc",
+      "version": "0.2",
+      "message_id": 278,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:39+00:00"
+    },
+    "dev.armbat": {
+      "name": "Armbat",
+      "version": "0.2.1",
+      "message_id": 279,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T16:32:54+00:00"
     }
   },
   "failed": {}
