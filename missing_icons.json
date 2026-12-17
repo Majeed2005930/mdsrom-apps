@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-17T10:32:05+00:00",
-  "count": 9,
+  "last_updated": "2026-12-17T12:33:14+00:00",
+  "count": 10,
   "apps": {
     "itkach.aard2": {
       "name": "Aard 2",
@@ -66,6 +66,13 @@
       "checked_urls": [],
       "reason": "no_icon_url_found",
       "recorded_at": "2026-12-17T10:32:05+00:00"
+    },
+    "ch.logixisland.anuto": {
+      "name": "Anuto TD",
+      "package": "ch.logixisland.anuto",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T12:33:14+00:00"
     }
   }
 }
