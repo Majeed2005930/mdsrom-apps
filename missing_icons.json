@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-17T08:40:16+00:00",
-  "count": 8,
+  "last_updated": "2026-12-17T10:31:59+00:00",
+  "count": 9,
   "apps": {
     "itkach.aard2": {
       "name": "Aard 2",
@@ -59,6 +59,13 @@
       "checked_urls": [],
       "reason": "no_icon_url_found",
       "recorded_at": "2026-12-17T08:40:16+00:00"
+    },
+    "anonvpn.anon_next.android": {
+      "name": "ANONguard",
+      "package": "anonvpn.anon_next.android",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T10:31:59+00:00"
     }
   }
 }
