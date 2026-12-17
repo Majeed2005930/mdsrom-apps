@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17T02:36:13+00:00",
+  "last_updated": "2026-12-17T02:36:17+00:00",
   "count": 3,
   "apps": {
     "itkach.aard2": {
@@ -14,14 +14,14 @@
       "package": "org.strawberryforum.argentum",
       "checked_urls": [],
       "reason": "no_icon_url_found",
-      "recorded_at": "2026-12-17T02:36:11+00:00"
+      "recorded_at": "2026-12-17T02:36:17+00:00"
     },
     "space.ring0.airheadwaves": {
       "name": "AirheadWaves",
       "package": "space.ring0.airheadwaves",
       "checked_urls": [],
       "reason": "no_icon_url_found",
-      "recorded_at": "2026-12-17T02:36:13+00:00"
+      "recorded_at": "2026-12-17T02:36:17+00:00"
     }
   }
 }

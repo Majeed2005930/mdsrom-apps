@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T00:39:13+00:00",
+  "last_updated": "2026-12-17T02:39:18+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -740,6 +740,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T00:39:13+00:00"
+    },
+    "dev.ukanth.ufirewall": {
+      "name": "AFWall+",
+      "version": "5.1.0",
+      "message_id": 120,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:01+00:00"
+    },
+    "org.strawberryforum.argentum": {
+      "name": "AG Store",
+      "version": "0.2.2a",
+      "message_id": 121,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:07+00:00"
+    },
+    "com.filestech.agenda_tech": {
+      "name": "Agenda Tech",
+      "version": "1.5.1",
+      "message_id": 122,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:14+00:00"
+    },
+    "de.jeanlucmakiola.agendula": {
+      "name": "Agendula: Tasks",
+      "version": "1.5.0",
+      "message_id": 123,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:21+00:00"
+    },
+    "com.mobilefork.hermesagent": {
+      "name": "Agent",
+      "version": "0.13.162",
+      "message_id": 124,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:25+00:00"
+    },
+    "com.agepony.app": {
+      "name": "AgePony: تشفير وتوقيع",
+      "version": "5.3.0",
+      "message_id": 125,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:31+00:00"
+    },
+    "com.tughi.aggregator": {
+      "name": "Aggregator",
+      "version": "Preview:034",
+      "message_id": 126,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:38+00:00"
+    },
+    "com.newoether.agora": {
+      "name": "Agora",
+      "version": "2.2.0",
+      "message_id": 127,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:37:49+00:00"
+    },
+    "com.ahorcado": {
+      "name": "Ahorcado",
+      "version": "1.5.1",
+      "message_id": 128,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:00+00:00"
+    },
+    "com.foss.aihub": {
+      "name": "AI Hub",
+      "version": "3.0.1",
+      "message_id": 129,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:05+00:00"
+    },
+    "com.lun.chin.aicamera": {
+      "name": "AiCamera",
+      "version": "1.0",
+      "message_id": 130,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:15+00:00"
+    },
+    "com.aipos.aipospm": {
+      "name": "AIPOS Password Manager",
+      "version": "1.7.0",
+      "message_id": 131,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:21+00:00"
+    },
+    "de.seemoo.at_tracking_detection": {
+      "name": "AirGuard - AirTag protection",
+      "version": "3.1.3",
+      "message_id": 132,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:28+00:00"
+    },
+    "space.ring0.airheadwaves": {
+      "name": "AirheadWaves",
+      "version": "2.0",
+      "message_id": 133,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:37+00:00"
+    },
+    "com.andsi.airlyrics": {
+      "name": "AirLyrics",
+      "version": "1.2.11",
+      "message_id": 134,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:44+00:00"
+    },
+    "me.tagavari.airmessage": {
+      "name": "AirMessage",
+      "version": "3.5.2-fdroid",
+      "message_id": 135,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:52+00:00"
+    },
+    "io.github.probecat.airplanescheduler": {
+      "name": "Airplane Scheduler",
+      "version": "4.1",
+      "message_id": 136,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:38:57+00:00"
+    },
+    "io.github.jqssun.airplay": {
+      "name": "AirPlay Server",
+      "version": "0.0.36",
+      "message_id": 137,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:39:06+00:00"
+    },
+    "com.aisleron": {
+      "name": "Aisleron Shopping List",
+      "version": "2026.6.3",
+      "message_id": 138,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:39:12+00:00"
+    },
+    "com.beradeep.aiyo": {
+      "name": "Aiyo",
+      "version": "1.0.9",
+      "message_id": 139,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T02:39:18+00:00"
     }
   },
   "failed": {}
