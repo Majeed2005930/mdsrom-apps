@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-16T23:27:45+00:00",
-  "count": 1,
+  "last_updated": "2026-12-17T02:36:13+00:00",
+  "count": 3,
   "apps": {
     "itkach.aard2": {
       "name": "Aard 2",
@@ -8,6 +8,20 @@
       "checked_urls": [],
       "reason": "no_icon_url_found",
       "recorded_at": "2026-12-16T23:27:45+00:00"
+    },
+    "org.strawberryforum.argentum": {
+      "name": "AG Store",
+      "package": "org.strawberryforum.argentum",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T02:36:11+00:00"
+    },
+    "space.ring0.airheadwaves": {
+      "name": "AirheadWaves",
+      "package": "space.ring0.airheadwaves",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T02:36:13+00:00"
     }
   }
 }
