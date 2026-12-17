@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T02:39:18+00:00",
+  "last_updated": "2026-12-17T04:36:26+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -920,6 +920,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T02:39:18+00:00"
+    },
+    "com.aka.alarm": {
+      "name": "aka Alarm",
+      "version": "1.3.0",
+      "message_id": 140,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:34:31+00:00"
+    },
+    "in.digistorm.aksharam": {
+      "name": "aksharam",
+      "version": "1.0.1",
+      "message_id": 141,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:34:37+00:00"
+    },
+    "org.secuso.aktivpause": {
+      "name": "Aktivpause to Go",
+      "version": "1.2.6",
+      "message_id": 142,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:34:44+00:00"
+    },
+    "org.akvo.rsr.up": {
+      "name": "Akvo RSR Up",
+      "version": "2.0.0",
+      "message_id": 143,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:34:50+00:00"
+    },
+    "com.angrydoughnuts.android.alarmclock": {
+      "name": "Alarm Klock",
+      "version": "2.13",
+      "message_id": 144,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:34:55+00:00"
+    },
+    "com.eden.alarmplus": {
+      "name": "Alarm Plus",
+      "version": "1.1.2",
+      "message_id": 145,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:01+00:00"
+    },
+    "de.huttersoft.mightyalarmclock": {
+      "name": "AlarmClock Deluxe (Wecker, Uhr, Timer, Stoppuhr)",
+      "version": "2026.08.001",
+      "message_id": 146,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:07+00:00"
+    },
+    "co.adityarajput.alarmetrics": {
+      "name": "Alarmetrics",
+      "version": "2.6.0",
+      "message_id": 147,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:13+00:00"
+    },
+    "ai.privatebydesign.albi": {
+      "name": "Albi",
+      "version": "1.9.0",
+      "message_id": 148,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:21+00:00"
+    },
+    "com.kaanelloed.iconeration": {
+      "name": "Alembicons",
+      "version": "2025.02.00",
+      "message_id": 149,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:28+00:00"
+    },
+    "com.example.notificationalerter": {
+      "name": "Alertly",
+      "version": "1.2.0",
+      "message_id": 150,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:34+00:00"
+    },
+    "com.github.m374lx.alexvsbus": {
+      "name": "Alex vs Bus: The Race",
+      "version": "2025.06.16.0",
+      "message_id": 151,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:39+00:00"
+    },
+    "net.alexbarry.calc_android": {
+      "name": "AlexCalc",
+      "version": "1.0.17",
+      "message_id": 152,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:46+00:00"
+    },
+    "net.alexbarry.alexgames": {
+      "name": "AlexGames",
+      "version": "0.0.3",
+      "message_id": 153,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:55+00:00"
+    },
+    "net.aliasvault.app": {
+      "name": "AliasVault",
+      "version": "0.32.0",
+      "message_id": 154,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:35:59+00:00"
+    },
+    "app.myzel394.alibi": {
+      "name": "Alibi",
+      "version": "0.5.3",
+      "message_id": 155,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:36:03+00:00"
+    },
+    "x653.all_in_gold": {
+      "name": "All In Gold",
+      "version": "1.2",
+      "message_id": 156,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:36:09+00:00"
+    },
+    "org.residuum.alligator": {
+      "name": "Alligator Bytes",
+      "version": "0.32",
+      "message_id": 157,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:36:13+00:00"
+    },
+    "com.alovoa.expo": {
+      "name": "Alovoa",
+      "version": "2.4.1",
+      "message_id": 158,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:36:17+00:00"
+    },
+    "com.saschl.cameragps": {
+      "name": "Alpha GPS",
+      "version": "v1.7.6",
+      "message_id": 159,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T04:36:26+00:00"
     }
   },
   "failed": {}
