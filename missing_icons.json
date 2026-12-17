@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-17T06:39:08+00:00",
-  "count": 6,
+  "last_updated": "2026-12-17T08:40:12+00:00",
+  "count": 8,
   "apps": {
     "itkach.aard2": {
       "name": "Aard 2",
@@ -45,6 +45,20 @@
       ],
       "reason": "http_403 (https://xphnx.gitlab.io/icon.png)",
       "recorded_at": "2026-12-17T06:39:08+00:00"
+    },
+    "org.xapek.andiodine": {
+      "name": "AndIodine",
+      "package": "org.xapek.andiodine",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T08:40:11+00:00"
+    },
+    "androdns.android.leetdreams.ch.androdns": {
+      "name": "AndroDNS",
+      "package": "androdns.android.leetdreams.ch.androdns",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T08:40:12+00:00"
     }
   }
 }
