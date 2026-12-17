@@ -2,7 +2,7 @@ name: MDSROM Website to Telegram Auto-Sync
 
 on:
   schedule:
-    # Runs automatically every 15 minutes to publish new posts/pages & popular apps only
+    # Runs automatically every 15 minutes to publish old archive & any new posts/pages/page apps
     - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
@@ -15,9 +15,9 @@ on:
           - live
           - test
       batch_size:
-        description: "Max items to publish in this run (safe limit: 30)"
+        description: "Max items to publish in this run (safe limit: 50)"
         required: true
-        default: "20"
+        default: "50"
         type: string
       icon_size:
         description: "Small logo size in pixels"
@@ -44,16 +44,8 @@ on:
         options:
           - "true"
           - "false"
-      popular_apps_only:
-        description: "Publish ONLY famous, most-downloaded & most-searched apps (exclude obscure apps)"
-        required: true
-        default: "true"
-        type: choice
-        options:
-          - "true"
-          - "false"
       publish_old_posts:
-        description: "Publish older site posts/pages not yet sent to Telegram"
+        description: "Publish all older site posts/pages not yet sent to Telegram"
         required: true
         default: "true"
         type: choice
@@ -97,12 +89,10 @@ jobs:
           SITE_NAME: "MDSROM Global Hub"
           CHANNEL_TAG: "MAJEEDSOFT"
           SYNC_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event_name == 'schedule' && '10' || (github.event.inputs.batch_size || '20') }}
+          BATCH_SIZE: ${{ github.event_name == 'schedule' && '20' || (github.event.inputs.batch_size || '50') }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '96' }}
           INCLUDE_PAGES: ${{ github.event.inputs.include_pages || 'true' }}
           INCLUDE_PAGE_APPS: ${{ github.event.inputs.include_page_apps || 'true' }}
-          POPULAR_APPS_ONLY: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.popular_apps_only || 'true') }}
-          EXTRA_POPULAR_KEYWORDS: "oscar tv,yacine tv,drama live"
           PUBLISH_OLD_POSTS: ${{ github.event.inputs.publish_old_posts || 'true' }}
         run: |
           if [ "$SYNC_MODE" = "live" ]; then
@@ -133,7 +123,7 @@ jobs:
             fi
           fi
 
-      - name: Publish posts, static pages, and popular apps with small logos
+      - name: Publish posts, static pages, and page apps with small logos
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -142,12 +132,10 @@ jobs:
           SITE_NAME: "MDSROM Global Hub"
           CHANNEL_TAG: "MAJEEDSOFT"
           SYNC_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          BATCH_SIZE: ${{ github.event_name == 'schedule' && '10' || (github.event.inputs.batch_size || '20') }}
+          BATCH_SIZE: ${{ github.event_name == 'schedule' && '20' || (github.event.inputs.batch_size || '50') }}
           ICON_SIZE: ${{ github.event.inputs.icon_size || '96' }}
           INCLUDE_PAGES: ${{ github.event.inputs.include_pages || 'true' }}
           INCLUDE_PAGE_APPS: ${{ github.event.inputs.include_page_apps || 'true' }}
-          POPULAR_APPS_ONLY: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.popular_apps_only || 'true') }}
-          EXTRA_POPULAR_KEYWORDS: "oscar tv,yacine tv,drama live"
           PUBLISH_OLD_POSTS: ${{ github.event.inputs.publish_old_posts || 'true' }}
           DELAY_SECONDS: "3.5"
           PAGES_WAIT_SECONDS: "150"
