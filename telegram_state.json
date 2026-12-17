@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T12:36:34+00:00",
+  "last_updated": "2026-12-17T14:42:05+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -1820,6 +1820,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T12:36:34+00:00"
+    },
+    "io.github.buerlino.apodroid": {
+      "name": "APODroid",
+      "version": "1.0.2",
+      "message_id": 240,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:39:25+00:00"
+    },
+    "org.nuclearfog.apollo": {
+      "name": "Apollo",
+      "version": "1.7.9",
+      "message_id": 241,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:39:33+00:00"
+    },
+    "de.grobox.appbundlereporter": {
+      "name": "App Bundle Reporter",
+      "version": "0.2",
+      "message_id": 242,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:39:39+00:00"
+    },
+    "dev.pranav.applock": {
+      "name": "App Lock",
+      "version": "2.5.1",
+      "message_id": 243,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:39:47+00:00"
+    },
+    "io.github.muntashirakon.AppManager": {
+      "name": "App Manager",
+      "version": "4.1.1",
+      "message_id": 244,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:05+00:00"
+    },
+    "com.gitlab.ardash.appleflinger.android": {
+      "name": "Apple Flinger",
+      "version": "1.6.1",
+      "message_id": 245,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:14+00:00"
+    },
+    "org.microg.nlp.backend.apple": {
+      "name": "Apple UnifiedNlp Backend",
+      "version": "1.2.3",
+      "message_id": 246,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:19+00:00"
+    },
+    "net.stargw.applist": {
+      "name": "AppList",
+      "version": "17",
+      "message_id": 247,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:25+00:00"
+    },
+    "org.androidlabs.applistbackup": {
+      "name": "AppListBackup",
+      "version": "2.0.3",
+      "message_id": 248,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:32+00:00"
+    },
+    "com.oF2pks.applicationsinfo": {
+      "name": "apps_Packages Info - Updated ApplicationsInfos (²",
+      "version": "1.7-19",
+      "message_id": 249,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:37+00:00"
+    },
+    "io.github.xtratter.appshelf": {
+      "name": "AppShelf",
+      "version": "1.38.3",
+      "message_id": 250,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:43+00:00"
+    },
+    "de.pritcloud.appstow": {
+      "name": "AppStow",
+      "version": "3.0.3",
+      "message_id": 251,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:50+00:00"
+    },
+    "dev.appstract.iconpack": {
+      "name": "Appstract Icon Pack",
+      "version": "5.0.6",
+      "message_id": 252,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:40:58+00:00"
+    },
+    "com.roundsalmon4.appverifier": {
+      "name": "AppVerifier BG",
+      "version": "0.9.2",
+      "message_id": 253,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:41:04+00:00"
+    },
+    "io.github.z3r0c00l_2k.aquadroid": {
+      "name": "AquaDroid",
+      "version": "1.3",
+      "message_id": 254,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:41:11+00:00"
+    },
+    "com.solar.aquarellnotes": {
+      "name": "AquarellNotes",
+      "version": "0.1.4-beta",
+      "message_id": 255,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:41:20+00:00"
+    },
+    "com.anysoftkeyboard.languagepack.arabic": {
+      "name": "Arabic for AnySoftKeyboard",
+      "version": "5.1.6158",
+      "message_id": 256,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:41:31+00:00"
+    },
+    "com.aradia.audiobook": {
+      "name": "Aradia: LibriVox listener",
+      "version": "4.0.0",
+      "message_id": 257,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:41:47+00:00"
+    },
+    "com.arthur.arcade": {
+      "name": "Arcade",
+      "version": "1.3",
+      "message_id": 258,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:41:54+00:00"
+    },
+    "chat.delta.lite": {
+      "name": "ArcaneChat Private Messenger",
+      "version": "2.69.0",
+      "message_id": 259,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T14:42:05+00:00"
     }
   },
   "failed": {}
