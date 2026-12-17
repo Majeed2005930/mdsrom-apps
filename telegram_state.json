@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-17T23:08:10+00:00",
+  "last_updated": "2026-12-17T23:21:20+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2713,6 +2713,171 @@
       "display_mode": "web_card",
       "last_was_update": false,
       "published_at": "2026-12-17T23:08:10+00:00"
+    },
+    "com.junkfood.seal": {
+      "name": "Seal Video Downloader",
+      "version": "1.13.1",
+      "message_id": 349,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:19:46+00:00"
+    },
+    "com.google.android.youtube": {
+      "name": "YouTube",
+      "version": "20.26.46",
+      "message_id": 350,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:19:50+00:00"
+    },
+    "app.revanced.manager.flutter": {
+      "name": "ReVanced Manager",
+      "version": "2.6.0",
+      "message_id": 351,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:19:59+00:00"
+    },
+    "org.schabi.newpipe": {
+      "name": "NewPipe",
+      "version": "0.29.3",
+      "message_id": 352,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:06+00:00"
+    },
+    "com.github.libretube": {
+      "name": "LibreTube",
+      "version": "32.1",
+      "message_id": 353,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:12+00:00"
+    },
+    "org.videolan.vlc": {
+      "name": "VLC for Android",
+      "version": "1.9.9",
+      "message_id": 354,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:20+00:00"
+    },
+    "com.mxtech.videoplayer.ad": {
+      "name": "MX Player",
+      "version": "3.2.13",
+      "message_id": 355,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:24+00:00"
+    },
+    "org.xbmc.kodi": {
+      "name": "Kodi",
+      "version": "21.0",
+      "message_id": 356,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:29+00:00"
+    },
+    "com.spotify.music": {
+      "name": "Spotify",
+      "version": "8.4.90.722",
+      "message_id": 357,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:35+00:00"
+    },
+    "net.mbc.shahid": {
+      "name": "Shahid",
+      "version": "8.14.0",
+      "message_id": 358,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:39+00:00"
+    },
+    "com.lemon.lvoverseas": {
+      "name": "CapCut",
+      "version": "999.999.45",
+      "message_id": 359,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:44+00:00"
+    },
+    "com.camerasideas.instashot": {
+      "name": "InShot",
+      "version": "1.680.2300.yingYongBao",
+      "message_id": 360,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:48+00:00"
+    },
+    "com.imaginstudio.imagetools.pixellab": {
+      "name": "PixelLab",
+      "version": "2.2.4",
+      "message_id": 361,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:20:58+00:00"
+    },
+    "com.niksoftware.snapseed": {
+      "name": "Snapseed",
+      "version": "2.20.0.526050212",
+      "message_id": 362,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:21:07+00:00"
+    },
+    "com.bigwinepot.nwdn.international": {
+      "name": "Remini",
+      "version": "1.7.0",
+      "message_id": 363,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:21:20+00:00"
     }
   },
   "failed": {}
