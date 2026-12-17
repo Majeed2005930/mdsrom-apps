@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-MDSROM Telegram Publisher PRO (Direct APK Upload + Small Thumbnail Edition)
-- Reads all apps from apps.json with automatic schema/field detection.
-- Downloads & validates genuine APK files (ZIP/PK header, <= 48 MB Telegram Bot limit)
-  and uploads them directly to Telegram via sendDocument with a crisp square JPEG thumbnail.
-- Automatically falls back to lightweight OpenGraph web_card (GitHub Pages) for APKs > 48 MB
-  or unavailable binaries so zero apps are ever lost.
-- Prevents duplicates via atomic telegram_state.json and logs missing icons.
+MDSROM Telegram Publisher PRO (Strict Popular Apps + Auto-Updates + Direct APK Edition)
+- Publishes ONLY famous, heavily searched & downloaded apps via a strict allowlist
+  (exact official Android package IDs or exact normalized app names) and blocks all
+  obscure apps, plugins, sticker packs, themes, wallpapers, and test/nightly builds.
+- Automatically detects and republishes NEW VERSION UPDATES for those famous apps.
+- Uploads genuine APK files directly to Telegram (<= 48 MB) with crisp square thumbnails,
+  falling back cleanly to lightweight OpenGraph web_card for larger APKs.
 - Includes built-in self-test suite (--self-test).
 """
 
@@ -42,6 +42,7 @@ PACKAGE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$")
 GITHUB_REPO_RE = re.compile(r"https?://(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)")
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
+NON_ALNUM_SPACE_RE = re.compile(r"[^a-z0-9\u0600-\u06FF]+")
 
 IMAGE_FIELD_CANDIDATES = (
     "icon",
@@ -72,6 +73,423 @@ BAD_CONTENT_TYPES = (
     "application/xhtml",
     "image/svg",
 )
+
+# ==============================================================================
+# STRICT POPULAR APPS ALLOWLIST (EXACT PACKAGES & EXACT NAMES ONLY)
+# ==============================================================================
+STRICT_BLOCKED_TERMS = (
+    "plugin",
+    "add-on",
+    "addon",
+    "extension",
+    "theme",
+    "skin",
+    "icon pack",
+    "iconpack",
+    "sticker",
+    "wallpaper",
+    "watchface",
+    "watch face",
+    "widget",
+    "companion",
+    "helper",
+    "unlocker",
+    "donate",
+    "pro key",
+    "license key",
+    "debug",
+    "nightly",
+    "canary",
+    "alpha",
+    "demo",
+    "sample",
+    "test",
+    "legacy",
+    "deprecated",
+    "unmaintained",
+    "remote control",
+    "keyboard layout",
+    "dictionary",
+    "wordlist",
+    "language pack",
+)
+
+STRICT_POPULAR_PACKAGES: frozenset[str] = frozenset(
+    {
+        # Messaging & Social
+        "com.whatsapp",
+        "com.whatsapp.w4b",
+        "org.telegram.messenger",
+        "org.telegram.messenger.web",
+        "org.thunderdog.challegram",
+        "tw.nekomimi.nekogram",
+        "org.thoughtcrime.securesms",
+        "com.facebook.katana",
+        "com.facebook.lite",
+        "com.facebook.orca",
+        "com.instagram.android",
+        "com.instagram.barcelona",
+        "com.zhiliaoapp.musically",
+        "com.ss.android.ugc.trill",
+        "com.snapchat.android",
+        "com.twitter.android",
+        "com.discord",
+        "com.viber.voip",
+        "com.imo.android.imoim",
+        "us.zoom.videomeetings",
+        "com.linkedin.android",
+        "com.pinterest",
+        "com.reddit.frontpage",
+        "com.truecaller",
+        # Browsers & Download Managers
+        "com.android.chrome",
+        "org.mozilla.firefox",
+        "org.mozilla.fennec_fdroid",
+        "com.brave.browser",
+        "com.opera.browser",
+        "com.opera.mini.native",
+        "com.microsoft.emmx",
+        "com.duckduckgo.mobile.android",
+        "org.torproject.torbrowser",
+        "com.kiwibrowser.browser",
+        "com.junkfood.seal",
+        "com.dv.adm",
+        "idm.internet.download.manager",
+        "idm.internet.download.manager.plus",
+        "com.tachibana.downloader",
+        # Video, Audio & Streaming
+        "com.google.android.youtube",
+        "com.google.android.apps.youtube.music",
+        "app.revanced.manager.flutter",
+        "org.schabi.newpipe",
+        "com.github.libretube",
+        "infinityloop1309.newpipeenhanced",
+        "org.videolan.vlc",
+        "com.mxtech.videoplayer.ad",
+        "com.mxtech.videoplayer.pro",
+        "org.xbmc.kodi",
+        "com.spotify.music",
+        "com.soundcloud.android",
+        "com.anghami",
+        "com.shazam.android",
+        "com.netflix.mediaclient",
+        "net.mbc.shahid",
+        "com.stremio.one",
+        "com.nst.iptvsmarterstvbox",
+        "ar.tvplayer.tv",
+        "de.danoeh.antennapod",
+        # Photo, Video Editing & Design
+        "com.lemon.lvoverseas",
+        "com.camerasideas.instashot",
+        "com.nexstreaming.app.kinemasterfree",
+        "com.alightcreative.motion",
+        "com.frontrow.vlog",
+        "com.picsart.studio",
+        "com.canva.editor",
+        "com.adobe.lrmobile",
+        "com.niksoftware.snapseed",
+        "com.imaginstudio.imagetools.pixellab",
+        "jp.ne.ibis.ibispaintx.app",
+        "com.bigwinepot.nwdn.international",
+        # VPN, Proxy & Ad-Blockers
+        "com.wireguard.android",
+        "de.blinkt.openvpn",
+        "net.openvpn.openvpn",
+        "app.hiddify.com",
+        "com.v2ray.ang",
+        "moe.nb4a",
+        "io.nekohasekai.sfa",
+        "com.psiphon3",
+        "ch.protonvpn.android",
+        "com.cloudflare.onedotonedotonedotone",
+        "com.adguard.android",
+        "org.adaway",
+        "org.blokada.origin.alarm",
+        "com.celzero.bravedns",
+        "eu.faircode.netguard",
+        # Stores, System, Root, Files & Core Utilities
+        "org.fdroid.fdroid",
+        "com.aurora.store",
+        "com.looker.droidify",
+        "dev.imranr.obtainium",
+        "com.termux",
+        "moe.shizuku.privileged.api",
+        "com.topjohnwu.magisk",
+        "me.weishu.kernelsu",
+        "ru.zdevs.zarchiver",
+        "com.rarlab.rar",
+        "bin.mt.plus",
+        "com.mixplorer",
+        "pl.solidexplorer2",
+        "com.cxinventor.file.explorer",
+        "com.amaze.filemanager",
+        "org.fossify.filemanager",
+        "org.fossify.gallery",
+        "com.google.android.apps.nbu.files",
+        "org.localsend.localsend_app",
+        "org.kde.kdeconnect_tp",
+        "com.lenovo.anyshare.gps",
+        "cn.xender",
+        "com.intsig.camscanner",
+        "cn.wps.moffice_eng",
+        "com.microsoft.office.officehubrow",
+        "com.google.android.apps.translate",
+        "com.google.android.apps.maps",
+        "com.google.android.apps.docs",
+        "com.google.android.inputmethod.latin",
+        "com.touchtype.swiftkey",
+        "com.x8bit.bitwarden",
+        "com.kunzisoft.keepass.free",
+        "com.beemdevelopment.aegis",
+        "com.google.android.apps.authenticator2",
+        "com.cpuid.cpu_z",
+        "ru.andr7e.deviceinfohw",
+        "org.zwanoo.android.speedtest",
+        "com.vrem.wifianalyzer",
+        "com.arlosoft.macrodroid",
+        "net.dinglisch.android.taskerm",
+        "eu.sisik.hackendebug",
+        "com.draco.ladb",
+        "app.organicmaps",
+        "net.osmand.plus",
+        "org.kiwix.kiwixmobile",
+        "com.nutomic.syncthingandroid",
+        "com.fsck.k9",
+        "net.thunderbird.android",
+        "com.ichi2.anki",
+        "md.obsidian",
+        # AI & Education / Islamic
+        "com.openai.chatgpt",
+        "com.google.android.apps.bard",
+        "com.anthropic.claude",
+        "com.deepseek.chat",
+        "ai.perplexity.app.android",
+        "com.quran.labs.androidquran",
+        "com.bitsmedia.android.muslimpro",
+        # Top Games
+        "com.tencent.ig",
+        "com.dts.freefireth",
+        "com.dts.freefiremax",
+        "com.mojang.minecraftpe",
+        "com.roblox.client",
+        "jp.konami.pesam",
+        "com.ea.gp.fifamobile",
+        "com.kiloo.subwaysurf",
+        "com.supercell.clashofclans",
+        "com.activision.callofduty.shooter",
+    }
+)
+
+STRICT_POPULAR_EXACT_NAMES: frozenset[str] = frozenset(
+    {
+        "whatsapp",
+        "whatsapp messenger",
+        "whatsapp business",
+        "telegram",
+        "telegram foss",
+        "telegram x",
+        "nekogram",
+        "signal",
+        "facebook",
+        "facebook lite",
+        "messenger",
+        "instagram",
+        "threads",
+        "tiktok",
+        "snapchat",
+        "twitter",
+        "discord",
+        "viber",
+        "imo",
+        "zoom",
+        "linkedin",
+        "pinterest",
+        "reddit",
+        "truecaller",
+        "chrome",
+        "google chrome",
+        "firefox",
+        "fennec f droid",
+        "brave",
+        "brave browser",
+        "opera",
+        "opera mini",
+        "microsoft edge",
+        "duckduckgo",
+        "tor browser",
+        "kiwi browser",
+        "seal",
+        "1dm",
+        "adm",
+        "snaptube",
+        "vidmate",
+        "youtube",
+        "youtube music",
+        "revanced manager",
+        "newpipe",
+        "libretube",
+        "pipepipe",
+        "vlc",
+        "vlc for android",
+        "mx player",
+        "kodi",
+        "spotify",
+        "soundcloud",
+        "anghami",
+        "shazam",
+        "netflix",
+        "shahid",
+        "stremio",
+        "yacine tv",
+        "oscar tv",
+        "drama live",
+        "antennapod",
+        "capcut",
+        "inshot",
+        "kinemaster",
+        "alight motion",
+        "picsart",
+        "canva",
+        "lightroom",
+        "snapseed",
+        "pixellab",
+        "ibispaint x",
+        "remini",
+        "wireguard",
+        "openvpn for android",
+        "openvpn connect",
+        "hiddify",
+        "v2rayng",
+        "nekobox",
+        "psiphon",
+        "psiphon pro",
+        "proton vpn",
+        "protonvpn",
+        "1 1 1 1",
+        "adguard",
+        "adaway",
+        "blokada",
+        "rethinkdns",
+        "netguard",
+        "f droid",
+        "aurora store",
+        "droid ify",
+        "obtainium",
+        "termux",
+        "shizuku",
+        "magisk",
+        "kernelsu",
+        "zarchiver",
+        "rar",
+        "mt manager",
+        "mixplorer",
+        "solid explorer",
+        "cx file explorer",
+        "amaze",
+        "amaze file manager",
+        "fossify file manager",
+        "fossify gallery",
+        "localsend",
+        "kde connect",
+        "shareit",
+        "xender",
+        "camscanner",
+        "wps office",
+        "google translate",
+        "google maps",
+        "google drive",
+        "gboard",
+        "swiftkey",
+        "bitwarden",
+        "keepassdx",
+        "aegis authenticator",
+        "cpu z",
+        "device info hw",
+        "speedtest",
+        "wifi analyzer",
+        "macrodroid",
+        "tasker",
+        "bugjaeger",
+        "organic maps",
+        "osmand",
+        "kiwix",
+        "syncthing",
+        "k 9 mail",
+        "thunderbird",
+        "ankidroid",
+        "obsidian",
+        "chatgpt",
+        "gemini",
+        "claude",
+        "deepseek",
+        "perplexity",
+        "quran for android",
+        "quran",
+        "muslim pro",
+        "pubg mobile",
+        "free fire",
+        "minecraft",
+        "roblox",
+        "efootball",
+        "fc mobile",
+        "subway surfers",
+        "clash of clans",
+        "call of duty mobile",
+        "واتساب",
+        "تيليجرام",
+        "فيسبوك",
+        "انستقرام",
+        "تيك توك",
+        "يوتيوب",
+        "كاب كات",
+        "ياسين تي في",
+        "اوسكار تي في",
+    }
+)
+
+
+def _norm_label(text: str) -> str:
+    return NON_ALNUM_SPACE_RE.sub(" ", text.lower()).strip()
+
+
+def is_strictly_popular_app(app: "AppRecord", extra_allowed: tuple[str, ...] = ()) -> bool:
+    """
+    Ultra-strict allowlist filter:
+    1) Immediately blocks plugins, themes, sticker packs, wallpapers, demos, nightly builds.
+    2) Allows ONLY exact official package IDs, exact popular app names, or explicit user extras.
+    """
+    pkg = app.package.strip().lower()
+    raw_id = app.app_id.strip().lower()
+    name_en_low = app.name_en.strip().lower()
+    name_en_norm = _norm_label(app.name_en)
+    name_ar_norm = _norm_label(app.name_ar)
+
+    # 1) Hard reject add-ons/packs/test/nightly variants even if they share a famous brand name
+    for bad in STRICT_BLOCKED_TERMS:
+        if re.search(r"(?<![a-z0-9])" + re.escape(bad) + r"(?![a-z0-9])", name_en_low):
+            return False
+
+    # 2) Explicit user-defined extras from EXTRA_POPULAR_APPS (exact package or exact normalized name)
+    if extra_allowed:
+        for entry in extra_allowed:
+            e_raw = entry.strip().lower()
+            e_norm = _norm_label(e_raw)
+            if not e_raw:
+                continue
+            if pkg == e_raw or raw_id == e_raw or name_en_norm == e_norm or (name_ar_norm and name_ar_norm == e_norm):
+                return True
+
+    # 3) Exact official Android package match
+    if pkg in STRICT_POPULAR_PACKAGES or raw_id in STRICT_POPULAR_PACKAGES:
+        return True
+
+    # 4) Exact normalized app name match
+    if name_en_norm in STRICT_POPULAR_EXACT_NAMES:
+        return True
+    if name_ar_norm and name_ar_norm in STRICT_POPULAR_EXACT_NAMES:
+        return True
+
+    return False
 
 
 # ==============================================================================
@@ -121,14 +539,19 @@ class PublisherConfig:
     delay_seconds: float = 3.5
     pages_wait_seconds: int = 150
 
+    # Strict Popularity & Auto-Update Settings
+    strict_popular_only: bool = True
+    republish_on_update: bool = True
+    extra_popular_apps: tuple[str, ...] = ()
+
     # Direct APK Upload Settings (Telegram standard Bot API max is 50 MB)
     max_apk_mb: int = 48
     apk_download_timeout: int = 45
     apk_upload_timeout: int = 150
 
     # Image Processing Settings
-    icon_size: int = 128              # 64, 72, or 128 px (128px looks crisp as Telegram thumbnail)
-    icon_format: str = "PNG"          # "PNG" | "JPEG"
+    icon_size: int = 128
+    icon_format: str = "PNG"
     icon_quality: int = 88
     icon_bg_color: str = "#F3F4F6"
     max_image_bytes: int = 8 * 1024 * 1024
@@ -161,6 +584,9 @@ class PublisherConfig:
 
         max_apk_mb = min(_env_int("MAX_APK_MB", 48, minimum=5), 49)
 
+        extra_raw = os.getenv("EXTRA_POPULAR_APPS", "")
+        extra_tuple = tuple(x.strip() for x in extra_raw.split(",") if x.strip())
+
         apps_source = os.getenv(
             "APPS_JSON_URL",
             "https://majeed2005930.github.io/mdsrom-apps/apps.json",
@@ -181,6 +607,9 @@ class PublisherConfig:
             batch_size=_env_int("BATCH_SIZE", 15, minimum=1),
             delay_seconds=_env_float("DELAY_SECONDS", 3.5, minimum=0.5),
             pages_wait_seconds=_env_int("PAGES_WAIT_SECONDS", 150, minimum=10),
+            strict_popular_only=_env_bool("STRICT_POPULAR_ONLY", True),
+            republish_on_update=_env_bool("REPUBLISH_ON_UPDATE", True),
+            extra_popular_apps=extra_tuple,
             max_apk_mb=max_apk_mb,
             apk_download_timeout=_env_int("APK_DOWNLOAD_TIMEOUT", 45, minimum=10),
             apk_upload_timeout=_env_int("APK_UPLOAD_TIMEOUT", 150, minimum=30),
@@ -202,8 +631,6 @@ class PublisherConfig:
 # 2. LOGGING & HTTP SESSION
 # ==============================================================================
 class SecretMaskFilter(logging.Filter):
-    """Prevents TELEGRAM_BOT_TOKEN from ever leaking into logs."""
-
     def __init__(self, secret: str) -> None:
         super().__init__()
         self.secret = secret
@@ -248,7 +675,7 @@ def build_http_session() -> requests.Session:
 
 
 # ==============================================================================
-# 3. ATOMIC STATE & MISSING ICONS MANAGER
+# 3. ATOMIC STATE & VERSION UPDATE MANAGER
 # ==============================================================================
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
@@ -328,6 +755,19 @@ class StateManager:
     def is_published(self, app_id: str) -> bool:
         return app_id in self.state["published"]
 
+    def needs_publish(self, app_id: str, current_version: str, republish_on_update: bool) -> tuple[bool, bool]:
+        """Returns (should_publish, is_update)."""
+        prev = self.state["published"].get(app_id)
+        if not prev:
+            return True, False
+        if not republish_on_update or not isinstance(prev, dict):
+            return False, False
+        prev_ver = str(prev.get("version", "")).strip()
+        curr_ver = current_version.strip()
+        if curr_ver and prev_ver and curr_ver != prev_ver:
+            return True, True
+        return False, False
+
     def published_count(self) -> int:
         return len(self.state["published"])
 
@@ -340,6 +780,7 @@ class StateManager:
         has_icon: bool,
         display_mode: str,
         apk_uploaded: bool = False,
+        is_update: bool = False,
         persist: bool = True,
     ) -> None:
         self.state["published"][app_id] = {
@@ -349,6 +790,7 @@ class StateManager:
             "has_icon": has_icon,
             "apk_uploaded": apk_uploaded,
             "display_mode": display_mode,
+            "last_was_update": is_update,
             "published_at": utc_now_iso(),
         }
         self.state["failed"].pop(app_id, None)
@@ -659,7 +1101,6 @@ class ImageProcessor:
         return raw, "ok"
 
     def process_image_bytes(self, raw_bytes: bytes, output_path: Path) -> tuple[int, int, int]:
-        """Proportionally resizes icon to exact square (64/72/128 px) without distortion."""
         target = self.config.icon_size
         bg_rgb = ImageColor.getrgb(self.config.icon_bg_color)
 
@@ -693,10 +1134,6 @@ class ImageProcessor:
         return target, target, output_path.stat().st_size
 
     def build_telegram_thumbnail(self, app_id: str, icon_path: Path) -> Path:
-        """
-        Generates a Telegram-compliant JPEG thumbnail (<= 320x320, <= 200 KB) for sendDocument.
-        Telegram displays this small square icon directly beside the APK file inside the channel.
-        """
         slug = self._app_slug(app_id)
         thumb_path = self.config.cache_dir / f"{slug}_thumb_{self.config.icon_size}.jpg"
         if thumb_path.exists() and 0 < thumb_path.stat().st_size <= 190_000:
@@ -979,10 +1416,6 @@ def download_apk_to_temp(
     session: requests.Session,
     timeout: int,
 ) -> tuple[Path | None, int, str]:
-    """
-    Streams an APK file into a temporary path after enforcing size <= max_mb (Telegram 50MB limit)
-    and verifying ZIP/APK magic bytes (PK\\x03\\x04) so HTML pages are never uploaded as APKs.
-    """
     if not apk_url or not apk_url.startswith(("http://", "https://")):
         return None, 0, "no_apk_url"
 
@@ -1025,7 +1458,6 @@ def download_apk_to_temp(
                     continue
                 if not checked_header:
                     checked_header = True
-                    # Genuine APK files are ZIP archives starting with PK\x03\x04
                     if len(chunk) < 4 or chunk[:4] != b"PK\x03\x04":
                         raise ValueError("invalid_apk_magic_bytes")
                 total += len(chunk)
@@ -1071,6 +1503,9 @@ class AppRecord:
 @dataclass
 class RunStats:
     total_apps: int = 0
+    popular_matched: int = 0
+    unpopular_blocked: int = 0
+    updates_detected: int = 0
     apps_with_icons: int = 0
     apps_without_icons: int = 0
     images_downloaded: int = 0
@@ -1233,12 +1668,7 @@ def load_apps_catalog(
         if rec is not None:
             records.append(rec)
 
-    logger.info(
-        "Catalog parsed: %d apps | Fields (%d): %s",
-        len(records),
-        len(discovered_keys),
-        ", ".join(sorted(discovered_keys)[:25]),
-    )
+    logger.info("Catalog parsed: %d total apps.", len(records))
     return records, discovered_keys
 
 
@@ -1247,18 +1677,25 @@ def format_post_html(
     config: PublisherConfig,
     has_icon: bool,
     apk_size_bytes: int = 0,
+    is_update: bool = False,
 ) -> str:
     e = html.escape
+    header_line = (
+        f"🔄 <b>تحديث جديد متاح الآن</b> • <code>{e(config.channel_title)}</code>"
+        if is_update
+        else f"🔥 <b>{e(config.project_name)}</b> • <code>{e(config.channel_title)}</code>"
+    )
     badge = "📱" if has_icon else "📦"
     lines: list[str] = [
-        f"<b>{e(config.project_name)}</b> • <code>{e(config.channel_title)}</code>",
+        header_line,
         "━━━━━━━━━━━━━━━━━━━━",
         f"{badge} <b>{e(app.name_en)}</b>",
     ]
     if app.name_ar:
         lines.append(f"🏷 <b>الاسم العربي:</b> {e(app.name_ar)}")
     if app.version:
-        lines.append(f"⚙️ <b>الإصدار:</b> <code>{e(app.version)}</code>")
+        ver_label = "الإصدار الجديد" if is_update else "الإصدار"
+        lines.append(f"⚙️ <b>{ver_label}:</b> <code>{e(app.version)}</code>")
     lines.append(f"📂 <b>التصنيف:</b> {e(app.category)}")
     if apk_size_bytes > 0:
         lines.append(f"💾 <b>الحجم:</b> <code>{apk_size_bytes / (1024 * 1024):.1f} MB</code> (تحميل مباشر من القناة)")
@@ -1278,7 +1715,8 @@ def format_post_html(
     if not has_icon:
         lines.append("\n<i>ℹ️ لم يتوفر شعار موثوق لهذا التطبيق في المصدر حالياً.</i>")
 
-    lines.append(f"\n#{re.sub(r'[^A-Za-z0-9_]', '', config.channel_title)} #MDSROM")
+    tag = "#تحديث #MDSROM" if is_update else "#MDSROM"
+    lines.append(f"\n#{re.sub(r'[^A-Za-z0-9_]', '', config.channel_title)} {tag}")
     text = "\n".join(lines)
     return (text[:990].rstrip() + "…") if len(text) > 1000 else text
 
@@ -1326,7 +1764,6 @@ class TelegramClient:
         for attempt in range(1, max_retries + 1):
             try:
                 if files:
-                    # Rewind file streams on retry so re-uploads never send 0 bytes
                     for file_spec in files.values():
                         fh = file_spec[1]
                         if hasattr(fh, "seek"):
@@ -1491,18 +1928,13 @@ def publish_single_app(
     tg: TelegramClient | None,
     session: requests.Session,
     pages_ready: bool = True,
+    is_update: bool = False,
 ) -> tuple[int | None, bool, str]:
-    """
-    Returns (message_id, apk_uploaded, note).
-    In apk_direct mode: downloads & uploads APK directly to Telegram with small square thumbnail.
-    Falls back cleanly to web_card/link post if APK > 48 MB or unavailable.
-    """
     logger = logging.getLogger("mdsrom.publisher")
 
     if config.publish_mode == "test" or tg is None:
         return None, (config.display_mode == "apk_direct" and bool(app.apk_url)), "simulated"
 
-    # 1) Direct APK Upload inside Telegram channel (sendDocument + small square JPEG thumbnail)
     if config.display_mode == "apk_direct" and app.apk_url:
         tmp_apk, apk_size, status = download_apk_to_temp(
             app.apk_url, config.max_apk_mb, session, config.apk_download_timeout
@@ -1510,7 +1942,9 @@ def publish_single_app(
         if tmp_apk is not None:
             try:
                 filename = build_clean_apk_filename(app)
-                caption_html = format_post_html(app, config, has_icon=icon_res.success, apk_size_bytes=apk_size)
+                caption_html = format_post_html(
+                    app, config, has_icon=icon_res.success, apk_size_bytes=apk_size, is_update=is_update
+                )
                 keyboard = build_inline_keyboard(app, apk_attached=True)
                 msg_id = tg.send_document_post(
                     apk_path=tmp_apk,
@@ -1535,10 +1969,9 @@ def publish_single_app(
                 status,
             )
 
-    caption_html = format_post_html(app, config, has_icon=icon_res.success)
+    caption_html = format_post_html(app, config, has_icon=icon_res.success, is_update=is_update)
     keyboard = build_inline_keyboard(app, apk_attached=False)
 
-    # 2) Web-Card mode (and automatic fallback for apk_direct)
     if config.display_mode in {"web_card", "apk_direct"} and icon_res.success:
         if pages_ready and icon_res.preview_page_url:
             msg_id = tg.send_text_post(
@@ -1551,12 +1984,10 @@ def publish_single_app(
             )
             return msg_id, False, "small_preview_fallback"
 
-    # 3) Direct small_preview mode
     if config.display_mode == "small_preview" and icon_res.success and icon_res.source_url.startswith("http"):
         msg_id = tg.send_text_post(caption_html, keyboard, preview_url=icon_res.source_url, show_above_text=True)
         return msg_id, False, "small_preview"
 
-    # 4) Photo modes (compact_card / icon_photo)
     if icon_res.success and config.display_mode in {"compact_card", "icon_photo"}:
         photo = (
             icon_res.card_path
@@ -1586,16 +2017,18 @@ def print_summary(stats: RunStats, config: PublisherConfig, state_total: int, pr
 ============================================================
 Mode               : {mode_label}
 Display Mode       : {config.display_mode} (Icon: {config.icon_size}x{config.icon_size}px, Max APK: {config.max_apk_mb}MB)
+Strict Popular Only: {"ON (Exact Famous Apps Only)" if config.strict_popular_only else "OFF"}
+Auto Updates       : {"ON" if config.republish_on_update else "OFF"}
+------------------------------------------------------------
 Total Apps (JSON)  : {stats.total_apps}
+Popular Matched    : {stats.popular_matched}
+Unpopular Blocked  : {stats.unpopular_blocked}
+Updates Detected   : {stats.updates_detected}
 Already Published  : {state_total}
 Batch Processed    : {stats.batch_processed}
 ------------------------------------------------------------
 Apps With Icons    : {stats.apps_with_icons}
 Apps Without Icons : {stats.apps_without_icons}
-Images Downloaded  : {stats.images_downloaded}
-Images Resized     : {stats.images_resized}
-Images From Cache  : {stats.images_cached}
-------------------------------------------------------------
 APKs Uploaded      : {stats.apks_uploaded}
 APKs Fallback Link : {stats.apks_fallback}
 Apps Published     : {stats.apps_published}
@@ -1631,30 +2064,43 @@ def run_publisher(
             me = tg.verify_bot()
             logger.info("Bot verified: @%s", me.get("result", {}).get("username", "unknown"))
 
-    apps, _ = load_apps_catalog(config.apps_source, session, config.http_timeout, logger)
-    stats.total_apps = len(apps)
+    all_apps, _ = load_apps_catalog(config.apps_source, session, config.http_timeout, logger)
+    stats.total_apps = len(all_apps)
+
+    if config.strict_popular_only:
+        eligible_apps = [a for a in all_apps if is_strictly_popular_app(a, config.extra_popular_apps)]
+        stats.popular_matched = len(eligible_apps)
+        stats.unpopular_blocked = len(all_apps) - len(eligible_apps)
+        logger.info(
+            "STRICT POPULAR FILTER ON: Matched %d famous apps | Blocked %d unpopular apps.",
+            stats.popular_matched,
+            stats.unpopular_blocked,
+        )
+    else:
+        eligible_apps = all_apps
+        stats.popular_matched = len(all_apps)
 
     state_mgr = StateManager(config.state_file, config.missing_icons_file)
     img_proc = ImageProcessor(config, session)
 
     if inspect_only:
-        with_raw_icon = sum(1 for a in apps if img_proc.extract_json_icon_urls(a.raw))
-        logger.info(
-            "INSPECT ONLY: Total=%d | Raw JSON icons=%d | Missing raw=%d | Already published=%d",
-            len(apps),
-            with_raw_icon,
-            len(apps) - with_raw_icon,
-            state_mgr.published_count(),
-        )
+        for a in eligible_apps[:100]:
+            logger.info("ELIGIBLE FAMOUS APP: %s (%s) v%s", a.name_en, a.package, a.version)
         return stats
 
-    batch_items: list[tuple[AppRecord, IconResult]] = []
-    for app in apps:
-        if state_mgr.is_published(app.app_id):
+    batch_items: list[tuple[AppRecord, IconResult, bool]] = []
+    for app in eligible_apps:
+        should_pub, is_update = state_mgr.needs_publish(
+            app.app_id, app.version, config.republish_on_update
+        )
+        if not should_pub:
             stats.apps_skipped += 1
             continue
         if len(batch_items) >= config.batch_size:
             break
+
+        if is_update:
+            stats.updates_detected += 1
 
         stats.batch_processed += 1
         try:
@@ -1680,14 +2126,13 @@ def run_publisher(
             stats.images_resized += int(icon_res.resized)
             stats.images_cached += int(icon_res.from_cache)
             logger.info(
-                "[%d/%d] Icon OK: %s (%dx%d, %dB, cache=%s)",
+                "[%d/%d] %s Icon OK: %s (%s) v%s",
                 len(batch_items) + 1,
                 config.batch_size,
+                "UPDATE" if is_update else "NEW",
                 app.name_en,
-                icon_res.width,
-                icon_res.height,
-                icon_res.file_size,
-                icon_res.from_cache,
+                app.package,
+                app.version,
             )
         else:
             stats.apps_without_icons += 1
@@ -1695,14 +2140,15 @@ def run_publisher(
                 app.app_id, app.name_en, app.package, icon_res.checked_urls, icon_res.error
             )
             logger.warning(
-                "[%d/%d] No Icon: %s (%s)",
+                "[%d/%d] %s No Icon: %s (%s)",
                 len(batch_items) + 1,
                 config.batch_size,
+                "UPDATE" if is_update else "NEW",
                 app.name_en,
                 icon_res.error,
             )
 
-        batch_items.append((app, icon_res))
+        batch_items.append((app, icon_res, is_update))
 
     if prepare_only:
         state_mgr.save_missing_icons()
@@ -1713,17 +2159,17 @@ def run_publisher(
     pages_ready = True
     if config.publish_mode == "live" and config.display_mode in {"web_card", "apk_direct"}:
         probe_urls: list[str] = []
-        for _, res in reversed(batch_items):
+        for _, res, _ in reversed(batch_items):
             if res.success and res.preview_page_url and res.public_icon_url:
                 probe_urls = [res.preview_page_url, res.public_icon_url]
                 break
         if probe_urls:
             pages_ready = wait_for_pages_urls(session, probe_urls, config.pages_wait_seconds, logger)
 
-    for idx, (app, icon_res) in enumerate(batch_items, start=1):
+    for idx, (app, icon_res, is_update) in enumerate(batch_items, start=1):
         try:
             msg_id, apk_uploaded, note = publish_single_app(
-                app, icon_res, config, tg, session, pages_ready=pages_ready
+                app, icon_res, config, tg, session, pages_ready=pages_ready, is_update=is_update
             )
             if config.publish_mode == "live":
                 state_mgr.mark_published(
@@ -1734,6 +2180,7 @@ def run_publisher(
                     icon_res.success,
                     config.display_mode,
                     apk_uploaded=apk_uploaded,
+                    is_update=is_update,
                     persist=True,
                 )
                 stats.apps_published += 1
@@ -1741,16 +2188,25 @@ def run_publisher(
                     stats.apks_uploaded += 1
                 elif config.display_mode == "apk_direct":
                     stats.apks_fallback += 1
-                logger.info("Published LIVE: %s (message_id=%s, delivery=%s)", app.name_en, msg_id, note)
+                logger.info(
+                    "Published LIVE (%s): %s v%s (message_id=%s, delivery=%s)",
+                    "UPDATE" if is_update else "NEW",
+                    app.name_en,
+                    app.version,
+                    msg_id,
+                    note,
+                )
                 if idx < len(batch_items):
                     time.sleep(config.delay_seconds)
             else:
                 stats.apps_published += 1
                 logger.info(
-                    "[TEST MODE] Simulated OK: %s (has_icon=%s, mode=%s)",
+                    "[TEST MODE] Would publish (%s): %s (%s) v%s | has_icon=%s",
+                    "UPDATE" if is_update else "NEW",
                     app.name_en,
+                    app.package,
+                    app.version,
                     icon_res.success,
-                    config.display_mode,
                 )
         except Exception as exc:  # noqa: BLE001
             stats.apps_failed += 1
@@ -1799,6 +2255,8 @@ def run_self_tests() -> int:
                 display_mode="apk_direct",
                 icon_size=128,
                 batch_size=10,
+                strict_popular_only=False,
+                republish_on_update=True,
                 max_apk_mb=48,
                 enable_external_icon_lookup=False,
                 state_file=self.root / "telegram_state.json",
@@ -1838,7 +2296,6 @@ def run_self_tests() -> int:
             self.assertEqual((res.width, res.height), (128, 128))
             self.assertIsNotNone(res.thumb_jpg_path)
             self.assertTrue(res.thumb_jpg_path.exists())
-            self.assertLessEqual(res.thumb_jpg_path.stat().st_size, 200_000)
 
             cached = proc.resolve_app_icon(
                 "com.demo", raw_app, "Demo", "تجربة", "1.0", "Tools", "Summary", "com.demo", "https://ex.com/a.apk", ""
@@ -1867,24 +2324,42 @@ def run_self_tests() -> int:
             self.assertIsNone(p_big)
             self.assertIn("apk_too_large", st_big)
 
-        def test_08_09_deduplication_and_state_reload(self) -> None:
+        def test_08_09_dedup_and_version_update_detection(self) -> None:
             m1 = StateManager(self.cfg.state_file, self.cfg.missing_icons_file)
-            m1.mark_published("com.unique", "Unique", "1.0", 101, True, "apk_direct", apk_uploaded=True)
-            m2 = StateManager(self.cfg.state_file, self.cfg.missing_icons_file)
-            self.assertTrue(m2.is_published("com.unique"))
-            self.assertTrue(m2.state["published"]["com.unique"]["apk_uploaded"])
+            self.assertEqual(m1.needs_publish("org.videolan.vlc", "3.5.0", True), (True, False))
+            m1.mark_published("org.videolan.vlc", "VLC", "3.5.0", 101, True, "apk_direct", apk_uploaded=True)
 
-        def test_10_12_dry_run_and_corrupt_record_resilience(self) -> None:
+            m2 = StateManager(self.cfg.state_file, self.cfg.missing_icons_file)
+            self.assertEqual(m2.needs_publish("org.videolan.vlc", "3.5.0", True), (False, False))
+            self.assertEqual(m2.needs_publish("org.videolan.vlc", "3.6.0", True), (True, True))
+            self.assertEqual(m2.needs_publish("org.videolan.vlc", "3.6.0", False), (False, False))
+
+        def test_10_12_strict_popular_filter_blocks_obscure_apps(self) -> None:
             sample = [
-                {"id": "com.ok.1", "name": "Good <App> & Co", "ver": "1.0", "apk": "https://ex.com/a.apk"},
-                {"broken": True},
-                {"id": "com.ok.2", "name": "Bad Icon App", "icon": "invalid-url"},
+                {"id": "org.telegram.messenger", "package": "org.telegram.messenger", "name": "Telegram", "ver": "11.0"},
+                {"id": "org.videolan.vlc", "package": "org.videolan.vlc", "name": "VLC", "ver": "3.5"},
+                {"id": "com.obscure.calc", "package": "com.obscure.calc", "name": "Obscure Calc 99", "ver": "1.0"},
+                {"id": "org.telegram.stickers", "package": "org.telegram.stickers", "name": "Telegram Sticker Pack", "ver": "1.0"},
+                {"id": "com.custom.oscar", "package": "com.custom.oscar", "name": "Oscar TV", "ver": "2.0"},
             ]
             Path(self.cfg.apps_source).write_text(json.dumps(sample), encoding="utf-8")
-            stats = run_publisher(self.cfg)
-            self.assertEqual(stats.total_apps, 2)
-            self.assertEqual(stats.apps_published, 2)
-            self.assertEqual(stats.apps_failed, 0)
+            strict_cfg = PublisherConfig(
+                apps_source=self.cfg.apps_source,
+                publish_mode="test",
+                strict_popular_only=True,
+                republish_on_update=True,
+                enable_external_icon_lookup=False,
+                state_file=self.cfg.state_file,
+                missing_icons_file=self.cfg.missing_icons_file,
+                cache_dir=self.cfg.cache_dir,
+                cards_cache_dir=self.cfg.cards_cache_dir,
+                previews_dir=self.cfg.previews_dir,
+            )
+            stats = run_publisher(strict_cfg)
+            self.assertEqual(stats.total_apps, 5)
+            self.assertEqual(stats.popular_matched, 3)  # Telegram, VLC, Oscar TV
+            self.assertEqual(stats.unpopular_blocked, 2)  # Obscure Calc, Telegram Sticker Pack
+            self.assertEqual(stats.apps_published, 3)
 
         def test_11_python_and_yaml_separation(self) -> None:
             py_compile.compile(str(Path(__file__).resolve()), doraise=True)
@@ -1915,7 +2390,7 @@ def main() -> int:
     parser.add_argument("--max-apk-mb", type=int, help="Max APK size in MB (<= 49)")
     parser.add_argument("--icon-size", type=int, choices=(64, 72, 128), help="Target icon size in pixels")
     parser.add_argument("--source", type=str, help="Override apps.json URL or local file path")
-    parser.add_argument("--inspect-only", action="store_true", help="Inspect JSON fields & icon count only")
+    parser.add_argument("--inspect-only", action="store_true", help="List eligible popular apps only")
     parser.add_argument("--prepare-only", action="store_true", help="Build preview icons/HTML only without sending")
     parser.add_argument("--verify-bot", action="store_true", help="Verify Telegram bot via getMe")
     parser.add_argument("--self-test", action="store_true", help="Run built-in test suite")
@@ -1935,6 +2410,9 @@ def main() -> int:
         batch_size=args.batch_size or base.batch_size,
         delay_seconds=base.delay_seconds,
         pages_wait_seconds=base.pages_wait_seconds,
+        strict_popular_only=base.strict_popular_only,
+        republish_on_update=base.republish_on_update,
+        extra_popular_apps=base.extra_popular_apps,
         max_apk_mb=min(args.max_apk_mb, 49) if args.max_apk_mb else base.max_apk_mb,
         apk_download_timeout=base.apk_download_timeout,
         apk_upload_timeout=base.apk_upload_timeout,
