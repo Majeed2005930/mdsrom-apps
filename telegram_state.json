@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-16T23:47:21+00:00",
+  "last_updated": "2026-12-17T00:39:13+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -560,6 +560,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-16T23:47:21+00:00"
+    },
+    "com.davidshewitt.admincontrol": {
+      "name": "AdminControl",
+      "version": "1.0.4",
+      "message_id": 96,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:35:21+00:00"
+    },
+    "de.adminforge.app.fdroid": {
+      "name": "adminForge",
+      "version": "2026.12.05.2",
+      "message_id": 97,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:35:29+00:00"
+    },
+    "com.trianguloy.adnihilation": {
+      "name": "Adnihilation",
+      "version": "1.0",
+      "message_id": 98,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:35:33+00:00"
+    },
+    "com.adresilo.android": {
+      "name": "Adresilo",
+      "version": "v1.3.0",
+      "message_id": 99,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:35:39+00:00"
+    },
+    "mattecarra.accapp": {
+      "name": "Advanced Charging Controller (ACCA)",
+      "version": "1.0.35",
+      "message_id": 100,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:35:45+00:00"
+    },
+    "com.codedead.advancedpassgen": {
+      "name": "Advanced PassGen",
+      "version": "1.1.0",
+      "message_id": 101,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:35:53+00:00"
+    },
+    "com.codedead.advancedportchecker": {
+      "name": "Advanced PortChecker",
+      "version": "1.5.7",
+      "message_id": 102,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:36:08+00:00"
+    },
+    "com.beemdevelopment.aegis": {
+      "name": "Aegis Authenticator",
+      "version": "3.4.3",
+      "message_id": 103,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:36:13+00:00"
+    },
+    "co.epitre.aelf_lectures": {
+      "name": "AELF - Bible and day's reading",
+      "version": "2.11.1",
+      "message_id": 104,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:36:41+00:00"
+    },
+    "com.games.boardgames.aeonsend": {
+      "name": "Aeon's End",
+      "version": "1.0",
+      "message_id": 105,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:36:51+00:00"
+    },
+    "alt.nainapps.aer": {
+      "name": "Aer - Fork of Anemo",
+      "version": "2024.12.25",
+      "message_id": 106,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:36:58+00:00"
+    },
+    "com.shapeshed.aerial": {
+      "name": "Aerial",
+      "version": "0.7.4",
+      "message_id": 107,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:37:04+00:00"
+    },
+    "com.aeropayout.game": {
+      "name": "AeroPayout",
+      "version": "1.0.15",
+      "message_id": 108,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:37:13+00:00"
+    },
+    "net.gitsaibot.af": {
+      "name": "AF Weather Widget",
+      "version": "3.2",
+      "message_id": 109,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:38:03+00:00"
+    },
+    "org.afhdownloader": {
+      "name": "AFH Downloader",
+      "version": "0.4.6",
+      "message_id": 110,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:38:08+00:00"
+    },
+    "com.freerdp.afreerdp": {
+      "name": "aFreeRDP",
+      "version": "3.34.1",
+      "message_id": 111,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:38:12+00:00"
+    },
+    "ru.ifproject.android.afr": {
+      "name": "AFReplacer",
+      "version": "0.4.1",
+      "message_id": 112,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:38:19+00:00"
+    },
+    "com.mufradat.africaquiz": {
+      "name": "Africa Quiz",
+      "version": "1.0",
+      "message_id": 113,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:38:51+00:00"
+    },
+    "com.anysoftkeyboard.languagepack.afrikaans_oss": {
+      "name": "Afrikaans for AnySoftKeyboard",
+      "version": "5.1.6158",
+      "message_id": 114,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:39:02+00:00"
+    },
+    "si.jakobkreft.aftergleam": {
+      "name": "Aftergleam - academic papers",
+      "version": "1.8.1",
+      "message_id": 115,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T00:39:13+00:00"
     }
   },
   "failed": {}
