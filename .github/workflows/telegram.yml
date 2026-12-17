@@ -7,23 +7,33 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Execution mode (test = preview list without sending, live = publish)"
+        description: "Execution mode (live = publish with mandatory logos, test = dry run)"
         required: true
         default: "live"
         type: choice
         options:
-          - test
           - live
+          - test
       batch_size:
         description: "Max famous global apps/updates to publish in this run"
         required: true
         default: "15"
         type: string
       max_app_mb:
-        description: "Max app size in MB to include in popular catalog (e.g. 200 or 250)"
+        description: "Max app size in MB to include in popular catalog (e.g. 250)"
         required: true
         default: "250"
         type: string
+      display_mode:
+        description: "compact_card = 100% guaranteed small logo card + APK button | apk_direct = direct APK <=48MB + card for >48MB"
+        required: true
+        default: "compact_card"
+        type: choice
+        options:
+          - compact_card
+          - apk_direct
+          - web_card
+          - icon_photo
       republish_on_update:
         description: "Automatically republish famous apps whenever a newer version update is released"
         required: true
@@ -32,29 +42,11 @@ on:
         options:
           - "true"
           - "false"
-      display_mode:
-        description: "Delivery mode (apk_direct = direct APK <=48MB, small-logo card + direct link for >48MB)"
-        required: true
-        default: "apk_direct"
-        type: choice
-        options:
-          - apk_direct
-          - web_card
-          - small_preview
       max_apk_mb:
-        description: "Max APK size in MB for direct Telegram upload (Telegram Bot API limit: 50MB)"
+        description: "Max APK size in MB for direct upload in apk_direct mode (Telegram limit: 50MB)"
         required: true
         default: "48"
         type: string
-      icon_size:
-        description: "Resized icon/thumbnail dimension (pixels)"
-        required: true
-        default: "128"
-        type: choice
-        options:
-          - "128"
-          - "72"
-          - "64"
 
 permissions:
   contents: write
@@ -85,16 +77,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Restore processed icon cache
+      - name: Restore processed icon & card cache
         uses: actions/cache@v4
         with:
           path: |
             .cache/icons
             .cache/cards
-          key: mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '128' }}-${{ github.run_id }}
+          key: mdsrom-logos-v2-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
-            mdsrom-icons-${{ runner.os }}-${{ github.event.inputs.icon_size || '128' }}-
-            mdsrom-icons-${{ runner.os }}-
+            mdsrom-logos-v2-${{ runner.os }}-
 
       - name: Update Global Popular Apps Catalog (popular_apps.json)
         env:
@@ -106,47 +97,38 @@ jobs:
       - name: Run built-in publisher self-tests
         run: python telegram_publisher.py --self-test
 
-      - name: Prepare small-logo web preview cards (for >48MB apps & web_card)
+      - name: Prepare web preview cards (only if display_mode is web_card)
         env:
           APPS_JSON_URL: "popular_apps.json"
           PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
           BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
           STRICT_POPULAR_ONLY: "false"
+          MANDATORY_LOGO: "true"
           REPUBLISH_ON_UPDATE: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.republish_on_update || 'true') }}
-          DISPLAY_MODE: ${{ github.event_name == 'schedule' && 'apk_direct' || (github.event.inputs.display_mode || 'apk_direct') }}
-          ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
+          DISPLAY_MODE: ${{ github.event_name == 'schedule' && 'compact_card' || (github.event.inputs.display_mode || 'compact_card') }}
         run: |
-          if [ "$PUBLISH_MODE" = "live" ] && { [ "$DISPLAY_MODE" = "web_card" ] || [ "$DISPLAY_MODE" = "apk_direct" ]; }; then
+          if [ "$PUBLISH_MODE" = "live" ] && [ "$DISPLAY_MODE" = "web_card" ]; then
             python telegram_publisher.py --prepare-only
             git config user.name "MDSROM Publisher Bot"
             git config user.email "actions@users.noreply.github.com"
             mkdir -p tg_previews
-            touch popular_apps.json missing_icons.json
-            git add popular_apps.json tg_previews missing_icons.json
-            if git diff --cached --quiet; then
-              echo "No new popular catalog or preview cards to push."
-            else
-              git commit -m "chore(telegram): update global popular apps & preview cards"
-              PUSHED=0
+            git add tg_previews
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(telegram): publish 256px web preview cards"
               for i in 1 2 3 4 5; do
                 if git fetch origin "${{ github.ref_name }}" \
                    && git rebase --autostash -X theirs "origin/${{ github.ref_name }}" \
                    && git push origin "HEAD:${{ github.ref_name }}"; then
-                  PUSHED=1
                   break
                 fi
                 git rebase --abort 2>/dev/null || true
                 sleep $((i * 3))
               done
-              if [ "$PUSHED" -ne 1 ]; then
-                echo "ERROR: Failed to push preview cards after 5 attempts."
-                exit 1
-              fi
             fi
           fi
 
-      - name: Publish Global Popular Apps & Updates to Telegram
+      - name: Publish Global Popular Apps with Mandatory Logos
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -155,12 +137,13 @@ jobs:
           PUBLISH_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
           BATCH_SIZE: ${{ github.event.inputs.batch_size || '15' }}
           STRICT_POPULAR_ONLY: "false"
+          MANDATORY_LOGO: "true"
           REPUBLISH_ON_UPDATE: ${{ github.event_name == 'schedule' && 'true' || (github.event.inputs.republish_on_update || 'true') }}
-          DISPLAY_MODE: ${{ github.event_name == 'schedule' && 'apk_direct' || (github.event.inputs.display_mode || 'apk_direct') }}
+          REPUBLISH_MISSING_LOGOS: "true"
+          DISPLAY_MODE: ${{ github.event_name == 'schedule' && 'compact_card' || (github.event.inputs.display_mode || 'compact_card') }}
           MAX_APK_MB: ${{ github.event.inputs.max_apk_mb || '48' }}
-          ICON_SIZE: ${{ github.event.inputs.icon_size || '128' }}
           DELAY_SECONDS: "3.5"
-          PAGES_WAIT_SECONDS: "150"
+          PAGES_WAIT_SECONDS: "120"
         run: python telegram_publisher.py
 
       - name: Persist state and popular_apps.json safely
@@ -168,21 +151,20 @@ jobs:
         run: |
           git config user.name "MDSROM Publisher Bot"
           git config user.email "actions@users.noreply.github.com"
-          mkdir -p tg_previews
           touch popular_apps.json telegram_state.json missing_icons.json
-          git add popular_apps.json telegram_state.json missing_icons.json tg_previews
+          git add popular_apps.json telegram_state.json missing_icons.json
           if git diff --cached --quiet; then
             echo "No state changes to commit."
           else
-            git commit -m "chore(telegram): update global popular state [skip ci]"
+            git commit -m "chore(telegram): update published state with mandatory logos [skip ci]"
             PUSHED=0
             for i in 1 2 3 4 5; do
               if git fetch origin "${{ github.ref_name }}" \
                  && git rebase --autostash -X theirs "origin/${{ github.ref_name }}" \
                  && git push origin "HEAD:${{ github.ref_name }}"; then
-                  PUSHED=1
-                  break
-                fi
+                PUSHED=1
+                break
+              fi
               git rebase --abort 2>/dev/null || true
               sleep $((i * 3))
             done
