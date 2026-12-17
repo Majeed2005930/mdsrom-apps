@@ -1,36 +1,51 @@
 {
   "initialized": true,
-  "last_checked": "2026-12-17T00:06:34+00:00",
+  "last_checked": "2026-12-17T00:08:53+00:00",
   "published_posts": {
     "tag:blogger.com,1999:blog-3917475931262154615.post-1367926593094110440": {
+      "kind": "post",
       "title": "حل مشكلة التحقق من حساب Google بعد الفورمات FRP على هواتف Android 2026",
       "url": "https://majeedalgwdi.blogspot.com/2026/12/fix-google-account-verification-after-factory-reset-frp-2026.html",
-      "seeded": true,
-      "recorded_at": "2026-12-16T23:28:15+00:00"
+      "apk_url": "",
+      "message_id": 88,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:32+00:00"
     },
     "tag:blogger.com,1999:blog-3917475931262154615.post-4494495823318203034": {
+      "kind": "post",
       "title": "fix-adb-unauthorized-offline-device-not-detected-202",
       "url": "https://majeedalgwdi.blogspot.com/2026/12/fix-adb-unauthorized-offline-device-not-detected-2026.html",
-      "seeded": true,
-      "recorded_at": "2026-12-16T23:28:15+00:00"
+      "apk_url": "",
+      "message_id": 87,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:28+00:00"
     },
     "tag:blogger.com,1999:blog-3917475931262154615.post-6275512416894974769": {
+      "kind": "post",
       "title": "How to Find Your Android Phone Model Number Before Downloading Firmware (2026)",
       "url": "https://majeedalgwdi.blogspot.com/2026/12/find-android-phone-model-number-2026.html",
-      "seeded": true,
-      "recorded_at": "2026-12-16T23:28:15+00:00"
+      "apk_url": "",
+      "message_id": 86,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:24+00:00"
     },
     "tag:blogger.com,1999:blog-3917475931262154615.post-2946501563866420658": {
+      "kind": "post",
       "title": "Android Phone Not Showing on PC – How to Fix Windows 10/11",
       "url": "https://majeedalgwdi.blogspot.com/2026/12/android-phone-not-showing-on-pc-windows-fix-2026.html.html",
-      "seeded": true,
-      "recorded_at": "2026-12-16T23:28:15+00:00"
+      "apk_url": "",
+      "message_id": 85,
+      "has_small_logo": true,
+      "published_at": "2026-12-17T00:08:21+00:00"
     },
     "tag:blogger.com,1999:blog-3917475931262154615.post-6016440273558828623": {
+      "kind": "post",
       "title": "Android USB Not Recognized on Windows 10/11 – Complete Troubleshooting Guide",
       "url": "https://majeedalgwdi.blogspot.com/2026/12/android-usb-not-recognized-windows-fix.html",
-      "seeded": true,
-      "recorded_at": "2026-12-16T23:28:15+00:00"
+      "apk_url": "",
+      "message_id": 84,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:17+00:00"
     },
     "tag:blogger.com,1999:blog-3917475931262154615.post-7925137504536371951": {
       "kind": "post",
@@ -49,6 +64,42 @@
       "message_id": 82,
       "has_small_logo": false,
       "published_at": "2026-12-17T00:06:30+00:00"
+    },
+    "tag:blogger.com,1999:blog-3917475931262154615.page-6692534382835594177": {
+      "kind": "page",
+      "title": "MDSROM Bypass Google Account 2026",
+      "url": "https://majeedalgwdi.blogspot.com/p/mdsrom-bypass-google-account-2026.html",
+      "apk_url": "",
+      "message_id": 89,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:42+00:00"
+    },
+    "tag:blogger.com,1999:blog-3917475931262154615.page-4383325457703409118": {
+      "kind": "page",
+      "title": "Tools",
+      "url": "https://majeedalgwdi.blogspot.com/p/tools.html",
+      "apk_url": "",
+      "message_id": 90,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:45+00:00"
+    },
+    "tag:blogger.com,1999:blog-3917475931262154615.page-5394178595904827592": {
+      "kind": "page",
+      "title": "MDSROM Firmware Hub",
+      "url": "https://majeedalgwdi.blogspot.com/p/mdsrom-firmware-hub.html",
+      "apk_url": "",
+      "message_id": 91,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:49+00:00"
+    },
+    "tag:blogger.com,1999:blog-3917475931262154615.page-5808465588761848867": {
+      "kind": "page",
+      "title": "APPS DOWNLOA",
+      "url": "https://majeedalgwdi.blogspot.com/p/apps-downloa.html",
+      "apk_url": "",
+      "message_id": 92,
+      "has_small_logo": false,
+      "published_at": "2026-12-17T00:08:53+00:00"
     }
   }
 }
