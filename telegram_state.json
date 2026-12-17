@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T04:36:26+00:00",
+  "last_updated": "2026-12-17T06:41:56+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -1100,6 +1100,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T04:36:26+00:00"
+    },
+    "com.szchoiceway.aios.bridge": {
+      "name": "Alt Launcher",
+      "version": "1.0.6",
+      "message_id": 160,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:39:37+00:00"
+    },
+    "eu.uwot.fabio.altcoinprices": {
+      "name": "Altcoin Prices",
+      "version": "1.7.4",
+      "message_id": 161,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:39:43+00:00"
+    },
+    "com.opengps.altlocationservices": {
+      "name": "AltLocationServices",
+      "version": "1.1",
+      "message_id": 162,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:39:51+00:00"
+    },
+    "io.github.aoc_normal": {
+      "name": "Always On Clock",
+      "version": "1.0",
+      "message_id": 163,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:39:58+00:00"
+    },
+    "org.alberto97.aodtoggle": {
+      "name": "Always On Display Toggle",
+      "version": "1.1.1",
+      "message_id": 164,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:40:02+00:00"
+    },
+    "io.github.domi04151309.alwayson": {
+      "name": "AlwaysOn | Always On Display",
+      "version": "3.10.0",
+      "message_id": 165,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:40:08+00:00"
+    },
+    "com.talsk.amadz": {
+      "name": "Amadz - Calling App",
+      "version": "1.1.8",
+      "message_id": 166,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:40:16+00:00"
+    },
+    "com.ounben.amaradio": {
+      "name": "AMARadio",
+      "version": "1.62",
+      "message_id": 167,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:40:28+00:00"
+    },
+    "com.amaze.filemanager": {
+      "name": "Amaze File Manager",
+      "version": "3.11.5",
+      "message_id": 168,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:40:35+00:00"
+    },
+    "com.amaze.fileutilities": {
+      "name": "Amaze File Utilities",
+      "version": "1.94",
+      "message_id": 169,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:40:46+00:00"
+    },
+    "com.greenart7c3.nostrsigner": {
+      "name": "Amber",
+      "version": "6.6.9",
+      "message_id": 170,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:40:57+00:00"
+    },
+    "com.jbgsoft.ambio": {
+      "name": "Ambio: مؤقت تركيز وأصوات",
+      "version": "2.1.5",
+      "message_id": 171,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:04+00:00"
+    },
+    "idv.markkuo.ambitsync": {
+      "name": "AmbitSync",
+      "version": "1.4.1",
+      "message_id": 172,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:11+00:00"
+    },
+    "org.xphnx.ameixa": {
+      "name": "Ameixa",
+      "version": "4.11.1",
+      "message_id": 173,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:19+00:00"
+    },
+    "org.xphnx.ameixamonochrome": {
+      "name": "Ameixa Monochrome",
+      "version": "4.11.1",
+      "message_id": 174,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:26+00:00"
+    },
+    "com.vitorpamplona.amethyst": {
+      "name": "Amethyst",
+      "version": "1.21.0",
+      "message_id": 175,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:30+00:00"
+    },
+    "at.h4x.amsprung": {
+      "name": "AmSprung",
+      "version": "0.1.8",
+      "message_id": 176,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:38+00:00"
+    },
+    "com.series.anlight": {
+      "name": "An Light | Flashlight",
+      "version": "2.0",
+      "message_id": 177,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:44+00:00"
+    },
+    "kiwi.root.an2linuxclient": {
+      "name": "AN2Linux",
+      "version": "0.13.1",
+      "message_id": 178,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:50+00:00"
+    },
+    "eu.nemui.ailin.uclock": {
+      "name": "Analog Clock Widget",
+      "version": "1.02j",
+      "message_id": 179,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T06:41:56+00:00"
     }
   },
   "failed": {}

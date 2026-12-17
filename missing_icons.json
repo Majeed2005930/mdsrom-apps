@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17T06:38:56+00:00",
+  "last_updated": "2026-12-17T06:39:08+00:00",
   "count": 6,
   "apps": {
     "itkach.aard2": {
@@ -35,7 +35,7 @@
       "package": "com.amaze.fileutilities",
       "checked_urls": [],
       "reason": "no_icon_url_found",
-      "recorded_at": "2026-12-17T06:38:50+00:00"
+      "recorded_at": "2026-12-17T06:39:07+00:00"
     },
     "org.xphnx.ameixamonochrome": {
       "name": "Ameixa Monochrome",
@@ -44,7 +44,7 @@
         "https://xphnx.gitlab.io/icon.png"
       ],
       "reason": "http_403 (https://xphnx.gitlab.io/icon.png)",
-      "recorded_at": "2026-12-17T06:38:56+00:00"
+      "recorded_at": "2026-12-17T06:39:08+00:00"
     }
   }
 }
