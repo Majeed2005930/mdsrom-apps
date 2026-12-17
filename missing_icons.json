@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17T08:40:12+00:00",
+  "last_updated": "2026-12-17T08:40:16+00:00",
   "count": 8,
   "apps": {
     "itkach.aard2": {
@@ -51,14 +51,14 @@
       "package": "org.xapek.andiodine",
       "checked_urls": [],
       "reason": "no_icon_url_found",
-      "recorded_at": "2026-12-17T08:40:11+00:00"
+      "recorded_at": "2026-12-17T08:40:16+00:00"
     },
     "androdns.android.leetdreams.ch.androdns": {
       "name": "AndroDNS",
       "package": "androdns.android.leetdreams.ch.androdns",
       "checked_urls": [],
       "reason": "no_icon_url_found",
-      "recorded_at": "2026-12-17T08:40:12+00:00"
+      "recorded_at": "2026-12-17T08:40:16+00:00"
     }
   }
 }

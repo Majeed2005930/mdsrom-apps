@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T06:41:56+00:00",
+  "last_updated": "2026-12-17T08:42:46+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -1280,6 +1280,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T06:41:56+00:00"
+    },
+    "dev.serwin.AnarchRE": {
+      "name": "Anarch RE",
+      "version": "4",
+      "message_id": 180,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:40:59+00:00"
+    },
+    "com.anchor.software": {
+      "name": "Anchor",
+      "version": "1.0.2",
+      "message_id": 181,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:06+00:00"
+    },
+    "com.anchor.chain": {
+      "name": "Anchor Chain",
+      "version": "1.2",
+      "message_id": 182,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:11+00:00"
+    },
+    "io.muetsch.anchrandroid": {
+      "name": "Anchr for Android",
+      "version": "1.2.5",
+      "message_id": 183,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:18+00:00"
+    },
+    "net.bible.android.activity": {
+      "name": "AndBible: دراسة الكتاب المقدس",
+      "version": "5.1.1117",
+      "message_id": 184,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:25+00:00"
+    },
+    "com.yugahashimoto.andcode": {
+      "name": "AndCode",
+      "version": "1.2.48",
+      "message_id": 185,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:32+00:00"
+    },
+    "org.xapek.andiodine": {
+      "name": "AndIodine",
+      "version": "1.7",
+      "message_id": 186,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:36+00:00"
+    },
+    "com.gpl.rpg.AndorsTrail": {
+      "name": "Andor's Trail",
+      "version": "0.8.19",
+      "message_id": 187,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:40+00:00"
+    },
+    "se.constructions.andraw": {
+      "name": "AnDraw",
+      "version": "1.0.0",
+      "message_id": 188,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:46+00:00"
+    },
+    "com.fr3ts0n.ecu.gui.androbd": {
+      "name": "AndrOBD",
+      "version": "V2.7.10",
+      "message_id": 189,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:51+00:00"
+    },
+    "com.fr3ts0n.androbd.plugin.gpsprovider": {
+      "name": "AndrOBD GpsProvider",
+      "version": "V1.1.1",
+      "message_id": 190,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:41:55+00:00"
+    },
+    "com.fr3ts0n.androbd.plugin.mqtt": {
+      "name": "AndrOBD MQTTPublisher",
+      "version": "V1.1.1",
+      "message_id": 191,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:00+00:00"
+    },
+    "com.fr3ts0n.androbd.plugin.sensorprovider": {
+      "name": "AndrOBD SensorProvider",
+      "version": "V1.1.1",
+      "message_id": 192,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:04+00:00"
+    },
+    "androdns.android.leetdreams.ch.androdns": {
+      "name": "AndroDNS",
+      "version": "1.8",
+      "message_id": 193,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:10+00:00"
+    },
+    "dev.patri9ck.a2ln": {
+      "name": "Android 2 Linux Notifications",
+      "version": "1.4.3",
+      "message_id": 194,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:17+00:00"
+    },
+    "com.github.digitallyrefined.androidipcamera": {
+      "name": "Android IP Camera",
+      "version": "0.23.0",
+      "message_id": 195,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:22+00:00"
+    },
+    "in.arjsna.permissionchecker": {
+      "name": "Android Permissions",
+      "version": "2.0",
+      "message_id": 196,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:28+00:00"
+    },
+    "org.elijaxapps.androidxmrigminer": {
+      "name": "Android XMRig Miner",
+      "version": "1.02",
+      "message_id": 197,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:34+00:00"
+    },
+    "com.androidcrypt": {
+      "name": "androidcrypt",
+      "version": "1.0.16",
+      "message_id": 198,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:40+00:00"
+    },
+    "io.github.teamclouday.AndroidMic": {
+      "name": "AndroidMic",
+      "version": "2.2.12",
+      "message_id": 199,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T08:42:46+00:00"
     }
   },
   "failed": {}
