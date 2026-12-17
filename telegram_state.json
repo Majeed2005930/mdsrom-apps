@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T08:42:46+00:00",
+  "last_updated": "2026-12-17T10:35:09+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -1460,6 +1460,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T08:42:46+00:00"
+    },
+    "com.trianguloy.isUserAMonkey": {
+      "name": "AndroidSDK easter egg showcase",
+      "version": "2.0",
+      "message_id": 200,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:32:52+00:00"
+    },
+    "io.github.ds17f.andropolis": {
+      "name": "Andropolis",
+      "version": "0.1.7",
+      "message_id": 201,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:32:58+00:00"
+    },
+    "org.andstatus.app": {
+      "name": "AndStatus",
+      "version": "62.03",
+      "message_id": 202,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:05+00:00"
+    },
+    "io.gresse.hugo.anecdote": {
+      "name": "Anecdote",
+      "version": "1.1.5",
+      "message_id": 203,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:11+00:00"
+    },
+    "org.nqmgaming.aneko": {
+      "name": "ANeko Reborn",
+      "version": "2.4.5",
+      "message_id": 204,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:17+00:00"
+    },
+    "exe.bbllw8.anemo": {
+      "name": "Anemo",
+      "version": "2.7.2",
+      "message_id": 205,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:23+00:00"
+    },
+    "com.axiel7.anihyou": {
+      "name": "AniHyou - AniList client",
+      "version": "1.6.3",
+      "message_id": 206,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:38+00:00"
+    },
+    "com.autismprime.animationmaker": {
+      "name": "Animation Maker",
+      "version": "1.0.1",
+      "message_id": 207,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:44+00:00"
+    },
+    "org.github.henryquan.animeone": {
+      "name": "AnimeOne",
+      "version": "1.2.0",
+      "message_id": 208,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:48+00:00"
+    },
+    "com.anisync.android": {
+      "name": "AniSync",
+      "version": "3.5.0",
+      "message_id": 209,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:33:55+00:00"
+    },
+    "io.krmanik.ankiimageocclusion": {
+      "name": "Anki Image Occlusion",
+      "version": "1.4.8",
+      "message_id": 210,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:01+00:00"
+    },
+    "com.ichi2.anki": {
+      "name": "AnkiDroid: Flashcards",
+      "version": "2.25.3",
+      "message_id": 211,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:12+00:00"
+    },
+    "com.jkcarino.ankieditor": {
+      "name": "AnkiEditor",
+      "version": "0.2.4",
+      "message_id": 212,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:17+00:00"
+    },
+    "exa.lnx.a": {
+      "name": "AnLinux",
+      "version": "6.78 Stable",
+      "message_id": 213,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:24+00:00"
+    },
+    "de.ktran.anno1404warenrechner": {
+      "name": "ANNO 1404 - Calculator",
+      "version": "1.0",
+      "message_id": 214,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:30+00:00"
+    },
+    "anonvpn.anon_next.android": {
+      "name": "ANONguard",
+      "version": "00.00.022",
+      "message_id": 215,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:37+00:00"
+    },
+    "org.anonomi.android": {
+      "name": "Anonomi Messenger",
+      "version": "1.5.0",
+      "message_id": 216,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:41+00:00"
+    },
+    "org.anonomi.postbox": {
+      "name": "Anonomi Postbox",
+      "version": "1.0.7",
+      "message_id": 217,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:34:53+00:00"
+    },
+    "com.dx.anonymousmessenger": {
+      "name": "Anonymous Messenger",
+      "version": "0.9.2",
+      "message_id": 218,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:35:03+00:00"
+    },
+    "com.maltaisn.notes.sync": {
+      "name": "Another notes app",
+      "version": "1.6.2",
+      "message_id": 219,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T10:35:09+00:00"
     }
   },
   "failed": {}

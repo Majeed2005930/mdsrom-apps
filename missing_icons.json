@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17T10:31:59+00:00",
+  "last_updated": "2026-12-17T10:32:05+00:00",
   "count": 9,
   "apps": {
     "itkach.aard2": {
@@ -65,7 +65,7 @@
       "package": "anonvpn.anon_next.android",
       "checked_urls": [],
       "reason": "no_icon_url_found",
-      "recorded_at": "2026-12-17T10:31:59+00:00"
+      "recorded_at": "2026-12-17T10:32:05+00:00"
     }
   }
 }
