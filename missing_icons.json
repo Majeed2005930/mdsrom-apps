@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17T18:28:34+00:00",
+  "last_updated": "2026-12-17T18:28:39+00:00",
   "count": 11,
   "apps": {
     "itkach.aard2": {
@@ -79,7 +79,7 @@
       "package": "com.example.muzei.muzeiartvee",
       "checked_urls": [],
       "reason": "no_icon_url_found",
-      "recorded_at": "2026-12-17T18:28:34+00:00"
+      "recorded_at": "2026-12-17T18:28:39+00:00"
     }
   }
 }

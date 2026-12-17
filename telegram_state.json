@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T16:32:54+00:00",
+  "last_updated": "2026-12-17T18:58:10+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2180,6 +2180,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T16:32:54+00:00"
+    },
+    "com.anysoftkeyboard.languagepack.armenian2": {
+      "name": "Armenian for AnySoftKeyboard",
+      "version": "5.1.6158",
+      "message_id": 280,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:29:57+00:00"
+    },
+    "com.dnfapps.arrmatey": {
+      "name": "ArrMatey",
+      "version": "1.2.3",
+      "message_id": 281,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:31:50+00:00"
+    },
+    "com.sidhant.arrowescape": {
+      "name": "Arrow Escape: Infinite Puzzle",
+      "version": "1.0.15",
+      "message_id": 282,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:34:17+00:00"
+    },
+    "arrowloop.halleluja.design": {
+      "name": "ArrowLoop",
+      "version": "3.3.4",
+      "message_id": 283,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:34:22+00:00"
+    },
+    "com.julij.arsovreme": {
+      "name": "Arso Vreme",
+      "version": "1.1",
+      "message_id": 284,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:35:01+00:00"
+    },
+    "com.chethan616.clearpdf": {
+      "name": "Artefact",
+      "version": "3.0.0-beta.11",
+      "message_id": 285,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:35:05+00:00"
+    },
+    "studio.coldstream.artificial_koi": {
+      "name": "Artificial Koi",
+      "version": "1.2.0",
+      "message_id": 286,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:37:18+00:00"
+    },
+    "de.nkoeppel.artnet_receiver": {
+      "name": "ArtNet Receiver",
+      "version": "1.0.1",
+      "message_id": 287,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:38:04+00:00"
+    },
+    "com.example.muzei.muzeiartvee": {
+      "name": "Artvee for Muzei",
+      "version": "1.0.0",
+      "message_id": 288,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:38:09+00:00"
+    },
+    "io.mkg20001.arubanetworkslogin": {
+      "name": "Aruba Networks Login",
+      "version": "0.5",
+      "message_id": 289,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:38:34+00:00"
+    },
+    "com.arxlibertatis": {
+      "name": "Arx Libertatis",
+      "version": "1.3.5.3",
+      "message_id": 290,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:40:22+00:00"
+    },
+    "com.gbeatty.arxiv": {
+      "name": "arXiv eXplorer - Mobile App for arXiv.org",
+      "version": "4.0.4",
+      "message_id": 291,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:40:45+00:00"
+    },
+    "org.codeberg.patkek.ascomplete": {
+      "name": "ASComplete",
+      "version": "1.1.0",
+      "message_id": 292,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:48:28+00:00"
+    },
+    "in.sunilpaulmathew.ashell": {
+      "name": "aShell",
+      "version": "v0.28",
+      "message_id": 293,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:48:36+00:00"
+    },
+    "in.hridayan.ashell": {
+      "name": "aShell You",
+      "version": "v8.1.1",
+      "message_id": 294,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:51:39+00:00"
+    },
+    "com.joaohouto.assistivemenutool": {
+      "name": "Assistive Menu Tool",
+      "version": "1.4",
+      "message_id": 295,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:51:51+00:00"
+    },
+    "org.shano.assistral": {
+      "name": "Assistral",
+      "version": "3.2.8",
+      "message_id": 296,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:51:57+00:00"
+    },
+    "org.astermail.android": {
+      "name": "Aster Mail: Encrypted Email",
+      "version": "1.0.48",
+      "message_id": 297,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:57:13+00:00"
+    },
+    "com.game.asteroids_revenge": {
+      "name": "Asteroid's Revenge",
+      "version": "0.15.4",
+      "message_id": 298,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:57:17+00:00"
+    },
+    "org.asteroidos.sync": {
+      "name": "AsteroidOS Sync",
+      "version": "0.29",
+      "message_id": 299,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T18:58:10+00:00"
     }
   },
   "failed": {}
