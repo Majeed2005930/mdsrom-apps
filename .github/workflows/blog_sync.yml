@@ -2,31 +2,56 @@ name: MDSROM Website to Telegram Auto-Sync
 
 on:
   schedule:
-    # Checks your Blogger site automatically every 15 minutes
+    # Runs automatically every 15 minutes to publish old archive & any new posts/pages/page apps
     - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: "Execution mode (live = publish new posts, test = dry run)"
+        description: "Execution mode (live = publish, test = dry run)"
         required: true
         default: "live"
         type: choice
         options:
           - live
           - test
-      post_style:
-        description: "Telegram post style (link_preview = compact small image, photo_post = cover image)"
+      batch_size:
+        description: "Max items to publish in this run (safe limit: 50)"
         required: true
-        default: "link_preview"
+        default: "50"
+        type: string
+      icon_size:
+        description: "Small logo size in pixels"
+        required: true
+        default: "96"
         type: choice
         options:
-          - link_preview
-          - photo_post
-      first_run_count:
-        description: "On very first run only: how many latest existing posts to publish (0 = only future posts)"
+          - "96"
+          - "72"
+          - "64"
+      include_pages:
+        description: "Include Blogger static pages (/feeds/pages/default)"
         required: true
-        default: "1"
-        type: string
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      include_page_apps:
+        description: "Extract & publish apps listed inside Blogger static pages"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      publish_old_posts:
+        description: "Publish all older site posts/pages not yet sent to Telegram"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
 
 permissions:
   contents: write
@@ -38,7 +63,7 @@ concurrency:
 jobs:
   sync_blog:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -52,19 +77,68 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install requests
-        run: pip install "requests>=2.31.0,<3.0.0"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - name: Sync new Blogger posts to Telegram
+      - name: Prepare small-logo preview cards on GitHub Pages
+        env:
+          BLOG_URL: "https://majeedalgwdi.blogspot.com"
+          PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
+          SITE_NAME: "MDSROM Global Hub"
+          CHANNEL_TAG: "MAJEEDSOFT"
+          SYNC_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
+          BATCH_SIZE: ${{ github.event_name == 'schedule' && '20' || (github.event.inputs.batch_size || '50') }}
+          ICON_SIZE: ${{ github.event.inputs.icon_size || '96' }}
+          INCLUDE_PAGES: ${{ github.event.inputs.include_pages || 'true' }}
+          INCLUDE_PAGE_APPS: ${{ github.event.inputs.include_page_apps || 'true' }}
+          PUBLISH_OLD_POSTS: ${{ github.event.inputs.publish_old_posts || 'true' }}
+        run: |
+          if [ "$SYNC_MODE" = "live" ]; then
+            python blog_to_telegram.py --prepare-only
+            git config user.name "MDSROM Blog Sync Bot"
+            git config user.email "actions@users.noreply.github.com"
+            mkdir -p blog_previews
+            git add blog_previews
+            if git diff --cached --quiet; then
+              echo "No new small-logo previews to push."
+            else
+              git commit -m "chore(blog): publish small-logo preview cards"
+              PUSHED=0
+              for i in 1 2 3 4 5; do
+                if git fetch origin "${{ github.ref_name }}" \
+                   && git rebase --autostash -X theirs "origin/${{ github.ref_name }}" \
+                   && git push origin "HEAD:${{ github.ref_name }}"; then
+                  PUSHED=1
+                  break
+                fi
+                git rebase --abort 2>/dev/null || true
+                sleep $((i * 3))
+              done
+              if [ "$PUSHED" -ne 1 ]; then
+                echo "ERROR: Failed pushing blog_previews after 5 attempts."
+                exit 1
+              fi
+            fi
+          fi
+
+      - name: Publish posts, static pages, and page apps with small logos
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           BLOG_URL: "https://majeedalgwdi.blogspot.com"
+          PAGES_BASE_URL: "https://majeed2005930.github.io/mdsrom-apps"
           SITE_NAME: "MDSROM Global Hub"
           CHANNEL_TAG: "MAJEEDSOFT"
           SYNC_MODE: ${{ github.event_name == 'schedule' && 'live' || (github.event.inputs.mode || 'live') }}
-          POST_STYLE: ${{ github.event.inputs.post_style || 'link_preview' }}
-          FIRST_RUN_PUBLISH_COUNT: ${{ github.event.inputs.first_run_count || '1' }}
+          BATCH_SIZE: ${{ github.event_name == 'schedule' && '20' || (github.event.inputs.batch_size || '50') }}
+          ICON_SIZE: ${{ github.event.inputs.icon_size || '96' }}
+          INCLUDE_PAGES: ${{ github.event.inputs.include_pages || 'true' }}
+          INCLUDE_PAGE_APPS: ${{ github.event.inputs.include_page_apps || 'true' }}
+          PUBLISH_OLD_POSTS: ${{ github.event.inputs.publish_old_posts || 'true' }}
+          DELAY_SECONDS: "3.5"
+          PAGES_WAIT_SECONDS: "150"
         run: python blog_to_telegram.py
 
       - name: Save blog_state.json safely
@@ -72,14 +146,26 @@ jobs:
         run: |
           git config user.name "MDSROM Blog Sync Bot"
           git config user.email "actions@users.noreply.github.com"
+          mkdir -p blog_previews
           touch blog_state.json
-          git add blog_state.json
+          git add blog_state.json blog_previews
           if git diff --cached --quiet; then
             echo "No new blog state changes."
           else
-            git commit -m "chore(blog): update synced posts state [skip ci]"
-            for i in 1 2 3; do
-              git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && break
-              sleep 3
+            git commit -m "chore(blog): update synced posts and pages state [skip ci]"
+            PUSHED=0
+            for i in 1 2 3 4 5; do
+              if git fetch origin "${{ github.ref_name }}" \
+                 && git rebase --autostash -X theirs "origin/${{ github.ref_name }}" \
+                 && git push origin "HEAD:${{ github.ref_name }}"; then
+                PUSHED=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((i * 3))
             done
+            if [ "$PUSHED" -ne 1 ]; then
+              echo "ERROR: Failed to push blog_state.json after 5 attempts."
+              exit 1
+            fi
           fi
