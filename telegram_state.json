@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T18:58:10+00:00",
+  "last_updated": "2026-12-17T20:41:28+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2360,6 +2360,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T18:58:10+00:00"
+    },
+    "com.astroloop.game": {
+      "name": "Astro Loop",
+      "version": "1.5",
+      "message_id": 300,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:27:45+00:00"
+    },
+    "com.astrostrike.game": {
+      "name": "Astro Strike",
+      "version": "1.1",
+      "message_id": 301,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:31:17+00:00"
+    },
+    "de.goraran.astroclock": {
+      "name": "AstroClock",
+      "version": "1.0",
+      "message_id": 302,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:31:52+00:00"
+    },
+    "cat.naval.atalaya": {
+      "name": "Atalaya",
+      "version": "1.1.0",
+      "message_id": 303,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:32:46+00:00"
+    },
+    "org.atalk.android": {
+      "name": "aTalk",
+      "version": "6.6.1",
+      "message_id": 304,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:32:50+00:00"
+    },
+    "dev.sebaubuntu.athena": {
+      "name": "Athena",
+      "version": "2.0.3",
+      "message_id": 305,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:33:20+00:00"
+    },
+    "com.kin.athena": {
+      "name": "Athena: Firewall DNS AdBlocker",
+      "version": "1.80",
+      "message_id": 306,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:33:44+00:00"
+    },
+    "com.saad_khan_rind.atmosphere_effect": {
+      "name": "Atmo Engine",
+      "version": "7.4.6",
+      "message_id": 307,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:34:14+00:00"
+    },
+    "org.tamanegi.atmosphere": {
+      "name": "AtmosphereLogger",
+      "version": "0.2.3",
+      "message_id": 308,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:34:20+00:00"
+    },
+    "com.wrmndfzzy.atomize": {
+      "name": "Atomize",
+      "version": "1.0",
+      "message_id": 309,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:34:27+00:00"
+    },
+    "com.atop": {
+      "name": "atop",
+      "version": "1.0.0",
+      "message_id": 310,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:35:25+00:00"
+    },
+    "app.atrium": {
+      "name": "Atrium",
+      "version": "1.13.0",
+      "message_id": 311,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:38:00+00:00"
+    },
+    "vadimerenkov.aucards": {
+      "name": "Aucards",
+      "version": "2.6.6",
+      "message_id": 312,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:38:21+00:00"
+    },
+    "rocks.mm_dev.audav": {
+      "name": "audav",
+      "version": "0.0.9",
+      "message_id": 313,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:39:58+00:00"
+    },
+    "com.mrsep.musicrecognizer": {
+      "name": "Audile",
+      "version": "1.22.0",
+      "message_id": 314,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:40:24+00:00"
+    },
+    "com.certified.audionote": {
+      "name": "Audio Notes",
+      "version": "0.1.5.2",
+      "message_id": 315,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:40:51+00:00"
+    },
+    "br.com.wasystems.audiooutputswitcher": {
+      "name": "Audio Output Switcher",
+      "version": "1.0.10",
+      "message_id": 316,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:40:56+00:00"
+    },
+    "com.dimowner.audiorecorder": {
+      "name": "Audio Recorder",
+      "version": "2.6.0",
+      "message_id": 317,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:41:10+00:00"
+    },
+    "io.github.mkckr0.audio_share_app": {
+      "name": "Audio Share",
+      "version": "0.3.4",
+      "message_id": 318,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:41:21+00:00"
+    },
+    "fr.dzx.audiosource": {
+      "name": "Audio Source",
+      "version": "1.5",
+      "message_id": 319,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T20:41:28+00:00"
     }
   },
   "failed": {}
