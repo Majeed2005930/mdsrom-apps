@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-12-17T04:33:52+00:00",
-  "count": 4,
+  "last_updated": "2026-12-17T06:38:56+00:00",
+  "count": 6,
   "apps": {
     "itkach.aard2": {
       "name": "Aard 2",
@@ -29,6 +29,22 @@
       "checked_urls": [],
       "reason": "no_icon_url_found",
       "recorded_at": "2026-12-17T04:33:52+00:00"
+    },
+    "com.amaze.fileutilities": {
+      "name": "Amaze File Utilities",
+      "package": "com.amaze.fileutilities",
+      "checked_urls": [],
+      "reason": "no_icon_url_found",
+      "recorded_at": "2026-12-17T06:38:50+00:00"
+    },
+    "org.xphnx.ameixamonochrome": {
+      "name": "Ameixa Monochrome",
+      "package": "org.xphnx.ameixamonochrome",
+      "checked_urls": [
+        "https://xphnx.gitlab.io/icon.png"
+      ],
+      "reason": "http_403 (https://xphnx.gitlab.io/icon.png)",
+      "recorded_at": "2026-12-17T06:38:56+00:00"
     }
   }
 }
