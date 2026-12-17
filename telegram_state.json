@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-12-17T10:35:09+00:00",
+  "last_updated": "2026-12-17T12:36:34+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -1640,6 +1640,186 @@
       "apk_uploaded": true,
       "display_mode": "apk_direct",
       "published_at": "2026-12-17T10:35:09+00:00"
+    },
+    "org.anothermonitor": {
+      "name": "AnotherMonitor",
+      "version": "3.1.1",
+      "message_id": 220,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:34:04+00:00"
+    },
+    "de.jepfa.yapm": {
+      "name": "ANOTHERpass",
+      "version": "2.2.6",
+      "message_id": 221,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:34:12+00:00"
+    },
+    "org.gsmlg.semaphore": {
+      "name": "Ansible Sempahore Client",
+      "version": "1.0.0",
+      "message_id": 222,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:34:24+00:00"
+    },
+    "de.danoeh.antennapod": {
+      "name": "AntennaPod",
+      "version": "3.13.0",
+      "message_id": 223,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:34:33+00:00"
+    },
+    "com.antivocale.app": {
+      "name": "Anti-Vocale",
+      "version": "1.18.2",
+      "message_id": 224,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:34:45+00:00"
+    },
+    "ch.logixisland.anuto": {
+      "name": "Anuto TD",
+      "version": "0.13",
+      "message_id": 225,
+      "has_icon": false,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:34:52+00:00"
+    },
+    "com.anxcye.anx_reader": {
+      "name": "Anx Reader",
+      "version": "1.14.0",
+      "message_id": 226,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:34:56+00:00"
+    },
+    "org.liberty.android.fantastischmemo": {
+      "name": "AnyMemo",
+      "version": "10.12.2",
+      "message_id": 227,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:35:04+00:00"
+    },
+    "com.menny.android.anysoftkeyboard": {
+      "name": "AnySoftKeyboard",
+      "version": "1.13.8175",
+      "message_id": 228,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:35:15+00:00"
+    },
+    "com.anysoftkeyboard.languagepack.hebrew": {
+      "name": "AnySoftKeyboard - Hebrew Language Pack",
+      "version": "5.1.6158",
+      "message_id": 229,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:35:22+00:00"
+    },
+    "com.anysoftkeyboard.theme.three_d": {
+      "name": "AnySoftKeyboard 3D Theme",
+      "version": "5.1.6158",
+      "message_id": 230,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:35:28+00:00"
+    },
+    "uk.me.amugofjava.anytime": {
+      "name": "Anytime Podcast Player",
+      "version": "1.3.14",
+      "message_id": 231,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:35:40+00:00"
+    },
+    "com.anywherelan.awl": {
+      "name": "Anywherelan",
+      "version": "0.21.0",
+      "message_id": 232,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:35:44+00:00"
+    },
+    "com.zoffcc.applications.aod": {
+      "name": "AoD: Notification Light",
+      "version": "1.1.5",
+      "message_id": 233,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:35:51+00:00"
+    },
+    "com.binaryunit.aodled": {
+      "name": "AODLed",
+      "version": "0.5",
+      "message_id": 234,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:36:02+00:00"
+    },
+    "io.github.jeffin_v.apiflow": {
+      "name": "API Flow",
+      "version": "1.0.4",
+      "message_id": 235,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:36:06+00:00"
+    },
+    "com.apk.editor": {
+      "name": "APK Explorer & Editor",
+      "version": "v0.36",
+      "message_id": 236,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:36:16+00:00"
+    },
+    "axp.tool.apkextractor": {
+      "name": "Apk Extractor",
+      "version": "1.4",
+      "message_id": 237,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:36:22+00:00"
+    },
+    "com.noxplay.noxplayer": {
+      "name": "APM",
+      "version": "4.2.0",
+      "message_id": 238,
+      "has_icon": true,
+      "apk_uploaded": false,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:36:27+00:00"
+    },
+    "com.jvillalba.apod.md": {
+      "name": "Apod MD",
+      "version": "3.2.8",
+      "message_id": 239,
+      "has_icon": true,
+      "apk_uploaded": true,
+      "display_mode": "apk_direct",
+      "published_at": "2026-12-17T12:36:34+00:00"
     }
   },
   "failed": {}
