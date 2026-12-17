@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-17T23:06:15+00:00",
+  "last_updated": "2026-12-17T23:08:10+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2702,6 +2702,17 @@
       "display_mode": "apk_direct",
       "last_was_update": false,
       "published_at": "2026-12-17T23:06:15+00:00"
+    },
+    "com.dv.adm": {
+      "name": "ADM Download Manager",
+      "version": "5.0.0",
+      "message_id": 348,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "web_card",
+      "last_was_update": false,
+      "published_at": "2026-12-17T23:08:10+00:00"
     }
   },
   "failed": {}
