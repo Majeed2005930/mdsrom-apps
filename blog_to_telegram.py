@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-MDSROM Blogger -> Telegram Full Sync (Posts + Static Pages + Embedded Page Apps)
-- Fetches ALL Blogger Posts (/feeds/posts/default) and Static Pages (/feeds/pages/default).
-- Extracts apps embedded inside Blogger static pages (HTML/JS app cards & direct .apk links).
-- Resizes every icon/image strictly into a small square logo (72x72 or 96x96 px), hosts
-  lightweight OpenGraph summary cards on GitHub Pages (blog_previews/), and sends via
-  sendMessage + prefer_small_media=True so Telegram always shows a small logo only.
+MDSROM Blogger -> Telegram Smart Sync (Posts + Pages + Popular Apps Filter)
+- Fetches Blogger Posts (/feeds/posts/default) and Static Pages (/feeds/pages/default).
+- Extracts apps embedded inside Blogger static pages and filters them strictly when
+  POPULAR_APPS_ONLY=true to publish ONLY famous, most-downloaded & most-searched apps.
+- Resizes images strictly into small square logos (64/72/96/128 px) via GitHub Pages
+  OpenGraph summary cards so Telegram renders small logos only.
 - Prevents duplicates via atomic blog_state.json.
 """
 
@@ -49,6 +49,345 @@ BAD_CONTENT_TYPES = (
     "application/xhtml",
     "image/svg",
 )
+
+# ==============================================================================
+# POPULAR APPS FILTER (Allowlist + Exclusion Blocklist)
+# ==============================================================================
+EXCLUDED_APP_PATTERNS = (
+    "icon pack",
+    "iconpack",
+    "sticker pack",
+    "stickers",
+    "live wallpaper",
+    "wallpaper",
+    "watch face",
+    "watchface",
+    "keyboard theme",
+    "launcher theme",
+    "font pack",
+    "widget",
+    "plugin",
+    "add-on",
+    "addon",
+    "sample",
+    "demo",
+    "test app",
+    "hello world",
+    "template",
+    "debug",
+    "dummy",
+    "deprecated",
+    "unmaintained",
+)
+
+POPULAR_EN_KEYWORDS = (
+    # Social & Messaging
+    "whatsapp",
+    "whatsapp business",
+    "gbwhatsapp",
+    "telegram",
+    "telegram x",
+    "nekogram",
+    "plus messenger",
+    "signal",
+    "facebook",
+    "facebook lite",
+    "messenger",
+    "instagram",
+    "instapro",
+    "tiktok",
+    "snapchat",
+    "twitter",
+    "threads",
+    "discord",
+    "viber",
+    "imo",
+    "skype",
+    "zoom",
+    "google meet",
+    "linkedin",
+    "pinterest",
+    "reddit",
+    "truecaller",
+    # Browsers & Downloaders
+    "chrome",
+    "google chrome",
+    "firefox",
+    "brave",
+    "opera",
+    "opera mini",
+    "edge",
+    "duckduckgo",
+    "tor browser",
+    "kiwi browser",
+    "uc browser",
+    "1dm",
+    "adm",
+    "seal",
+    "newpipe",
+    "libretube",
+    "pipepipe",
+    "snaptube",
+    "vidmate",
+    "tubemate",
+    # Media, Video & Music
+    "youtube",
+    "youtube music",
+    "revanced",
+    "vanced",
+    "vlc",
+    "mx player",
+    "kodi",
+    "nova video player",
+    "spotify",
+    "soundcloud",
+    "anghami",
+    "shazam",
+    "netflix",
+    "shahid",
+    "yacine tv",
+    "drama live",
+    "oscar tv",
+    "stremio",
+    "iptv smarters",
+    "tivimate",
+    # Photo, Video Editing & Design
+    "capcut",
+    "inshot",
+    "kinemaster",
+    "alight motion",
+    "vn video",
+    "picsart",
+    "canva",
+    "lightroom",
+    "photoshop",
+    "snapseed",
+    "remini",
+    "pixellab",
+    "ibispaint",
+    # VPN, Network & Ad-Blocking
+    "wireguard",
+    "openvpn",
+    "hiddify",
+    "v2ray",
+    "v2rayng",
+    "nekobox",
+    "sing-box",
+    "psiphon",
+    "proton vpn",
+    "protonvpn",
+    "windscribe",
+    "1.1.1.1",
+    "cloudflare warp",
+    "http injector",
+    "http custom",
+    "adguard",
+    "blokada",
+    "rethinkdns",
+    "netguard",
+    # Utilities, Files, Stores & System Tools
+    "zarchiver",
+    "rar",
+    "mixplorer",
+    "solid explorer",
+    "cx file explorer",
+    "mt manager",
+    "files by google",
+    "shareit",
+    "xender",
+    "localsend",
+    "camscanner",
+    "adobe acrobat",
+    "wps office",
+    "microsoft word",
+    "microsoft excel",
+    "microsoft office",
+    "google drive",
+    "google translate",
+    "google maps",
+    "gboard",
+    "swiftkey",
+    "keepassdx",
+    "bitwarden",
+    "aegis",
+    "authenticator",
+    "f-droid",
+    "aurora store",
+    "obtainium",
+    "droid-ify",
+    "apkmirror",
+    "apkpure",
+    "termux",
+    "shizuku",
+    "magisk",
+    "kernelsu",
+    "bugjaeger",
+    "ladb",
+    "activity launcher",
+    "quickshortcutmaker",
+    "cpu-z",
+    "device info hw",
+    "speedtest",
+    "wifi analyzer",
+    "macrodroid",
+    "tasker",
+    # AI & Productivity
+    "chatgpt",
+    "gemini",
+    "claude",
+    "deepseek",
+    "perplexity",
+    "copilot",
+    "notion",
+    "obsidian",
+    # Islamic
+    "quran",
+    "muslim pro",
+    "athkar",
+    "ayat",
+    # Top Games
+    "pubg",
+    "free fire",
+    "minecraft",
+    "roblox",
+    "efootball",
+    "fc mobile",
+    "fifa",
+    "subway surfers",
+    "clash of clans",
+    "call of duty",
+    "gta",
+    "dream league",
+    "among us",
+    "ludo",
+)
+
+POPULAR_AR_KEYWORDS = (
+    "واتساب",
+    "واتس اب",
+    "تيليجرام",
+    "تليجرام",
+    "تلقرام",
+    "فيسبوك",
+    "فيس بوك",
+    "ماسنجر",
+    "انستقرام",
+    "انستغرام",
+    "تيك توك",
+    "سناب شات",
+    "يوتيوب",
+    "كروم",
+    "فايرفوكس",
+    "ببجي",
+    "فري فاير",
+    "ماينكرافت",
+    "كاب كات",
+    "بيكسل لاب",
+    "كانفا",
+    "سايفون",
+    "ياسين",
+    "اوسكار",
+    "أوسكار",
+    "شاهد",
+    "سبوتيفاي",
+    "القرآن",
+    "قرآن",
+    "أذكار",
+    "اذكار",
+    "مواقيت الصلاة",
+    "حصن المسلم",
+    "تروكولر",
+)
+
+POPULAR_PACKAGE_TOKENS = (
+    "com.whatsapp",
+    "org.telegram",
+    "com.facebook",
+    "com.instagram",
+    "com.zhiliaoapp.musically",
+    "com.ss.android.ugc.trill",
+    "com.snapchat",
+    "com.twitter.android",
+    "com.discord",
+    "org.videolan.vlc",
+    "com.mxtech.videoplayer",
+    "org.xbmc.kodi",
+    "com.google.android.youtube",
+    "com.android.chrome",
+    "org.mozilla.firefox",
+    "com.brave.browser",
+    "com.opera",
+    "com.spotify",
+    "com.termux",
+    "com.topjohnwu.magisk",
+    "moe.shizuku",
+    "ru.zdevs.zarchiver",
+    "com.rarlab.rar",
+    "com.wireguard",
+    "com.v2ray",
+    "app.hiddify",
+    "com.adguard",
+    "com.canva",
+    "com.picsart",
+    "com.lemon.lvoverseas",
+    "com.openai.chatgpt",
+    "com.tencent.ig",
+    "com.dts.freefire",
+    "com.mojang.minecraftpe",
+    "com.aurora.store",
+    "org.fdroid.fdroid",
+)
+
+
+def _compile_word_patterns(keywords: tuple[str, ...] | list[str]) -> list[re.Pattern[str]]:
+    return [
+        re.compile(r"(?<![a-z0-9])" + re.escape(kw.lower()) + r"(?![a-z0-9])", re.IGNORECASE)
+        for kw in keywords
+        if kw.strip()
+    ]
+
+
+EXCLUDED_RES = _compile_word_patterns(EXCLUDED_APP_PATTERNS)
+POPULAR_EN_RES = _compile_word_patterns(POPULAR_EN_KEYWORDS)
+
+
+def is_popular_app(item: dict[str, Any], extra_keywords: list[str] | None = None) -> bool:
+    """Returns True if an extracted app matches the curated popular/most-searched catalog."""
+    if item.get("kind") != "page_app":
+        return True
+
+    title = str(item.get("title", "")).strip()
+    apk_url = str(item.get("apk_url", "")).strip()
+    haystack = f"{title} {apk_url}".lower()
+
+    # 1) Reject obvious junk, packs, wallpapers, plugins, demos
+    for bad_re in EXCLUDED_RES:
+        if bad_re.search(title):
+            return False
+
+    # 2) Check custom user keywords from blog_sync.yml (EXTRA_POPULAR_KEYWORDS)
+    if extra_keywords:
+        for kw in extra_keywords:
+            k = kw.strip().lower()
+            if k and k in haystack:
+                return True
+
+    # 3) Check famous Android package identifiers in title/APK URL
+    for pkg in POPULAR_PACKAGE_TOKENS:
+        if pkg in haystack:
+            return True
+
+    # 4) Check Arabic popular names
+    for ar_kw in POPULAR_AR_KEYWORDS:
+        if ar_kw in title:
+            return True
+
+    # 5) Check English famous app names with strict word boundaries
+    for pat in POPULAR_EN_RES:
+        if pat.search(title) or pat.search(apk_url):
+            return True
+
+    return False
 
 
 # ==============================================================================
@@ -122,7 +461,7 @@ def build_session() -> requests.Session:
     adapter = HTTPAdapter(max_retries=retry, pool_connections=16, pool_maxsize=16)
     session.mount("http://", adapter)
     session.mount("https://", adapter)
-    session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; MDSROMBlogSync/3.0)"})
+    session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; MDSROMBlogSync/3.1)"})
     return session
 
 
@@ -152,7 +491,6 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
 def clean_text(raw_html: str, max_len: int = 240) -> str:
     if not raw_html:
         return ""
-    # Strip <style> and <script> blocks before extracting readable text
     stripped = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw_html, flags=re.IGNORECASE | re.DOTALL)
     text = HTML_TAG_RE.sub(" ", stripped)
     text = html.unescape(text)
@@ -179,7 +517,7 @@ def valid_http_url(url: str, base_url: str = "") -> str:
 # ==============================================================================
 def fetch_blogger_feed(
     blog_url: str,
-    feed_type: str,  # "posts" or "pages"
+    feed_type: str,
     session: requests.Session,
     logger: logging.Logger,
     page_size: int = 150,
@@ -242,7 +580,6 @@ def fetch_blogger_feed(
             image_url = ""
             thumb = entry.get("media$thumbnail", {})
             if isinstance(thumb, dict) and thumb.get("url"):
-                # Request clean 320px source before resizing down to crisp square logo
                 image_url = re.sub(r"/s\d+(-c)?/", "/s320/", str(thumb["url"]).strip())
             if not image_url and raw_html:
                 m = IMG_SRC_RE.search(raw_html)
@@ -289,7 +626,6 @@ def _extract_js_field(block: str, keys: tuple[str, ...]) -> str:
 
 
 def extract_embedded_apps_from_page(page_item: dict[str, Any]) -> list[dict[str, Any]]:
-    """Extracts manually listed apps (JS objects or direct .apk links) inside a Blogger static page."""
     raw_html = page_item.get("raw_html", "")
     if not raw_html or (".apk" not in raw_html.lower() and "apk" not in raw_html.lower()):
         return []
@@ -299,14 +635,12 @@ def extract_embedded_apps_from_page(page_item: dict[str, Any]) -> list[dict[str,
     found_apps: list[dict[str, Any]] = []
     seen_apks: set[str] = set()
 
-    # 1) Detect JS/JSON app objects inside page scripts (e.g., {name: "...", apk: "https://...apk", icon: "..."})
     for match in JS_OBJECT_RE.finditer(raw_html):
         block = match.group(0)
         apk_raw = _extract_js_field(block, ("apk", "apk_url", "download", "download_url", "direct", "direct_url"))
         apk_url = valid_http_url(apk_raw, page_url)
         if not apk_url:
             continue
-        # Only treat as app download if it points to .apk or release/download asset
         if ".apk" not in apk_url.lower() and "/download" not in apk_url.lower():
             continue
         if apk_url in seen_apks:
@@ -338,7 +672,6 @@ def extract_embedded_apps_from_page(page_item: dict[str, Any]) -> list[dict[str,
             }
         )
 
-    # 2) Detect direct <a href="...apk"> links inside page HTML
     for m in APK_ANCHOR_RE.finditer(raw_html):
         apk_url = valid_http_url(m.group(1), page_url)
         if not apk_url or apk_url in seen_apks:
@@ -347,11 +680,9 @@ def extract_embedded_apps_from_page(page_item: dict[str, Any]) -> list[dict[str,
 
         anchor_text = clean_text(m.group(2), 90)
         if not anchor_text or anchor_text.lower() in {"download", "apk", "تحميل", "تحميل التطبيق", "تحميل مباشر"}:
-            # Derive clean app title from filename
             fname = Path(urlparse(apk_url).path).stem
             anchor_text = re.sub(r"[_-]+", " ", fname).strip() or page_title
 
-        # Look near the anchor for a nearby <img> icon
         window_start = max(0, m.start() - 600)
         window_end = min(len(raw_html), m.end() + 200)
         img_m = IMG_SRC_RE.search(raw_html[window_start:window_end])
@@ -453,11 +784,6 @@ class SmallLogoBuilder:
             return False
 
     def prepare_item_card(self, item: dict[str, Any]) -> tuple[str, str]:
-        """
-        Resizes the item's image to a small square logo and creates an OpenGraph
-        summary card (twitter:card=summary) so Telegram renders ONLY a small logo.
-        Returns (preview_page_url, public_icon_url).
-        """
         slug = self._slug(item["id"])
         icon_path = self.icons_dir / f"{slug}_{self.icon_size}.png"
         has_logo = self._download_and_resize_logo(item.get("image_url", ""), icon_path)
@@ -518,8 +844,8 @@ def format_message(item: dict[str, Any], site_name: str, channel_tag: str) -> st
     kind = item["kind"]
 
     if kind == "page_app":
-        header = f"📱 <b>تطبيق من موقع {e(site_name)}</b>"
-        icon = "⚡"
+        header = f"🔥 <b>تطبيق شهير من {e(site_name)}</b>"
+        icon = "📱"
     elif kind == "page":
         header = f"📂 <b>صفحة على موقع {e(site_name)}</b>"
         icon = "🧭"
@@ -606,7 +932,6 @@ def send_small_logo_post(
     pages_ready: bool,
     session: requests.Session,
 ) -> int | None:
-    """Always uses sendMessage + prefer_small_media=True so images appear as small logos only."""
     api_url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     chosen_preview_url = (
         preview_page_url
@@ -653,7 +978,7 @@ def send_small_logo_post(
 # 5. MAIN ENTRYPOINT
 # ==============================================================================
 def main() -> int:
-    parser = argparse.ArgumentParser(description="MDSROM Blogger Full Sync (Small Logo Only)")
+    parser = argparse.ArgumentParser(description="MDSROM Blogger Smart Sync (Popular Apps Only)")
     parser.add_argument("--prepare-only", action="store_true", help="Build small-logo preview pages only")
     args = parser.parse_args()
 
@@ -666,8 +991,12 @@ def main() -> int:
     mode = os.getenv("SYNC_MODE", "live").strip().lower()
     include_pages = _env_bool("INCLUDE_PAGES", True)
     include_page_apps = _env_bool("INCLUDE_PAGE_APPS", True)
+    popular_apps_only = _env_bool("POPULAR_APPS_ONLY", True)
+    extra_keywords = [
+        k.strip() for k in os.getenv("EXTRA_POPULAR_KEYWORDS", "").split(",") if k.strip()
+    ]
     publish_old_posts = _env_bool("PUBLISH_OLD_POSTS", True)
-    batch_size = _env_int("BATCH_SIZE", 50, minimum=1)
+    batch_size = _env_int("BATCH_SIZE", 20, minimum=1)
     icon_size = _env_int("ICON_SIZE", 96, minimum=48)
     if icon_size not in (64, 72, 96, 128):
         icon_size = 96
@@ -684,24 +1013,41 @@ def main() -> int:
     state = load_state(state_file)
     published_map: dict[str, Any] = state["published_posts"]
 
-    # 1) Fetch Posts, Static Pages, and Apps embedded inside Static Pages
     posts = fetch_blogger_feed(blog_url, "posts", session, logger)
     pages = fetch_blogger_feed(blog_url, "pages", session, logger) if include_pages else []
+
     page_apps: list[dict[str, Any]] = []
+    raw_page_apps_count = 0
+    excluded_apps_count = 0
+
     if include_page_apps and pages:
         for pg in pages:
             extracted = extract_embedded_apps_from_page(pg)
-            if extracted:
+            if not extracted:
+                continue
+            raw_page_apps_count += len(extracted)
+            if popular_apps_only:
+                kept = [a for a in extracted if is_popular_app(a, extra_keywords)]
+                excluded_apps_count += len(extracted) - len(kept)
+                logger.info(
+                    "Page '%s': %d extracted -> kept %d popular, excluded %d unpopular.",
+                    pg["title"],
+                    len(extracted),
+                    len(kept),
+                    len(extracted) - len(kept),
+                )
+                page_apps.extend(kept)
+            else:
                 logger.info("Extracted %d embedded app(s) from page '%s'.", len(extracted), pg["title"])
                 page_apps.extend(extracted)
 
-    # Combine chronologically (oldest -> newest): posts, then static pages, then page apps
     all_items = list(reversed(posts)) + list(reversed(pages)) + page_apps
     logger.info(
-        "Collected site items -> Posts: %d | Pages: %d | Page Apps: %d | Total: %d",
+        "Collected -> Posts: %d | Pages: %d | Popular Apps: %d (Excluded: %d) | Total: %d",
         len(posts),
         len(pages),
         len(page_apps),
+        excluded_apps_count,
         len(all_items),
     )
 
@@ -721,7 +1067,7 @@ def main() -> int:
     pending = [it for it in all_items if not _is_already_published(it["id"])]
     total_pending = len(pending)
     if not pending:
-        logger.info("All %d site items are already published. Nothing pending.", len(all_items))
+        logger.info("All %d eligible site items are already published. Nothing pending.", len(all_items))
         if mode == "live" and not args.prepare_only:
             save_state(state_file, state)
         return 0
@@ -795,11 +1141,14 @@ def main() -> int:
     print(
         f"""
 ============================================================
-    MDSROM WEBSITE -> TELEGRAM FULL SYNC REPORT
+    MDSROM WEBSITE -> TELEGRAM SMART SYNC REPORT
 ============================================================
+Popular Filter     : {"ON" if popular_apps_only else "OFF"}
 Posts Found        : {len(posts)}
 Static Pages Found : {len(pages)}
-Page Apps Found    : {len(page_apps)}
+Page Apps Scanned  : {raw_page_apps_count}
+Popular Apps Kept  : {len(page_apps)}
+Excluded Unpopular : {excluded_apps_count}
 Small Logos Built  : {logos_ready} ({icon_size}x{icon_size}px)
 Published This Run : {published_now}
 Failed This Run    : {failed_now}
