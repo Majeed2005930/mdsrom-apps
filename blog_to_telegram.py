@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """
-MDSROM Blogger -> Telegram Auto-Publisher
-Watches https://majeedalgwdi.blogspot.com/ via Blogger JSON Feed and automatically
-publishes every newly published post to the MAJEEDSOFT Telegram channel.
-Completely isolated from telegram_publisher.py (uses its own blog_state.json).
+MDSROM Blogger -> Telegram Full Sync (Posts + Static Pages + Embedded Page Apps)
+- Fetches ALL Blogger Posts (/feeds/posts/default) and Static Pages (/feeds/pages/default).
+- Extracts apps embedded inside Blogger static pages (HTML/JS app cards & direct .apk links).
+- Resizes every icon/image strictly into a small square logo (72x72 or 96x96 px), hosts
+  lightweight OpenGraph summary cards on GitHub Pages (blog_previews/), and sends via
+  sendMessage + prefer_small_media=True so Telegram always shows a small logo only.
+- Prevents duplicates via atomic blog_state.json.
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import html
+import io
 import json
 import logging
 import os
@@ -18,17 +24,65 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin, urlparse
 
 import requests
+from PIL import Image, ImageColor, ImageOps, UnidentifiedImageError
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 IMG_SRC_RE = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE)
+APK_ANCHOR_RE = re.compile(
+    r'<a[^>]+href=["\'](https?://[^"\']+\.apk(?:\?[^"\']*)?)["\'][^>]*>(.*?)</a>',
+    re.IGNORECASE | re.DOTALL,
+)
+JS_OBJECT_RE = re.compile(r"\{[^{}]{20,2500}\}", re.DOTALL)
+
+BAD_CONTENT_TYPES = (
+    "text/html",
+    "text/plain",
+    "application/json",
+    "application/xml",
+    "text/xml",
+    "application/xhtml",
+    "image/svg",
+)
 
 
+# ==============================================================================
+# 1. HELPERS & LOGGING
+# ==============================================================================
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in {"1", "true", "yes", "on"}
+
+
+def _env_int(name: str, default: int, minimum: int = 1) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return max(minimum, int(raw))
+    except ValueError:
+        return default
+
+
+def _env_float(name: str, default: float, minimum: float = 0.5) -> float:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return max(minimum, float(raw))
+    except ValueError:
+        return default
 
 
 class SecretMaskFilter(logging.Filter):
@@ -62,19 +116,19 @@ def build_session() -> requests.Session:
         total=3,
         backoff_factor=1.0,
         status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=frozenset({"GET"}),
+        allowed_methods=frozenset({"GET", "HEAD"}),
         raise_on_status=False,
     )
-    adapter = HTTPAdapter(max_retries=retry)
+    adapter = HTTPAdapter(max_retries=retry, pool_connections=16, pool_maxsize=16)
     session.mount("http://", adapter)
     session.mount("https://", adapter)
-    session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; MDSROMBlogSync/1.0)"})
+    session.headers.update({"User-Agent": "Mozilla/5.0 (compatible; MDSROMBlogSync/3.0)"})
     return session
 
 
 def load_state(path: Path) -> dict[str, Any]:
     if not path.exists():
-        return {"initialized": False, "last_checked": "", "published_posts": {}}
+        return {"initialized": True, "last_checked": "", "published_posts": {}}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(data, dict) and isinstance(data.get("published_posts"), dict):
@@ -82,7 +136,7 @@ def load_state(path: Path) -> dict[str, Any]:
             return data
     except (OSError, json.JSONDecodeError):
         pass
-    return {"initialized": False, "last_checked": "", "published_posts": {}}
+    return {"initialized": True, "last_checked": "", "published_posts": {}}
 
 
 def save_state(path: Path, state: dict[str, Any]) -> None:
@@ -95,255 +149,664 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
-def clean_excerpt(raw_html: str, max_len: int = 260) -> str:
+def clean_text(raw_html: str, max_len: int = 240) -> str:
     if not raw_html:
         return ""
-    text = HTML_TAG_RE.sub(" ", raw_html)
+    # Strip <style> and <script> blocks before extracting readable text
+    stripped = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw_html, flags=re.IGNORECASE | re.DOTALL)
+    text = HTML_TAG_RE.sub(" ", stripped)
     text = html.unescape(text)
     text = re.sub(r"\s+", " ", text).strip()
-    if len(text) > max_len:
+    if max_len > 0 and len(text) > max_len:
         text = text[: max_len - 1].rstrip() + "…"
     return text
 
 
-def fetch_blogger_posts(blog_url: str, max_results: int, session: requests.Session) -> list[dict[str, Any]]:
-    feed_url = f"{blog_url.rstrip('/')}/feeds/posts/default?alt=json&max-results={max_results}"
-    resp = session.get(feed_url, timeout=20)
-    resp.raise_for_status()
-    payload = resp.json()
+def valid_http_url(url: str, base_url: str = "") -> str:
+    u = url.strip()
+    if not u or "${" in u or u.startswith("data:") or u.startswith("javascript:"):
+        return ""
+    if u.startswith("//"):
+        u = "https:" + u
+    elif not u.startswith(("http://", "https://")) and base_url:
+        u = urljoin(base_url, u)
+    parsed = urlparse(u)
+    return u if parsed.scheme in {"http", "https"} and parsed.netloc else ""
 
-    entries = payload.get("feed", {}).get("entry", [])
-    if not isinstance(entries, list):
+
+# ==============================================================================
+# 2. BLOGGER FEED FETCHER (POSTS + PAGES) & EMBEDDED PAGE APPS EXTRACTOR
+# ==============================================================================
+def fetch_blogger_feed(
+    blog_url: str,
+    feed_type: str,  # "posts" or "pages"
+    session: requests.Session,
+    logger: logging.Logger,
+    page_size: int = 150,
+    max_pages: int = 40,
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    start_index = 1
+    total_reported: int | None = None
+    kind = "page" if feed_type == "pages" else "post"
+
+    for page_num in range(1, max_pages + 1):
+        feed_url = (
+            f"{blog_url.rstrip('/')}/feeds/{feed_type}/default"
+            f"?alt=json&max-results={page_size}&start-index={start_index}"
+        )
+        try:
+            resp = session.get(feed_url, timeout=25)
+            resp.raise_for_status()
+            payload = resp.json()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Failed fetching Blogger %s feed (page %d): %s", feed_type, page_num, exc)
+            break
+
+        feed = payload.get("feed", {})
+        if total_reported is None:
+            raw_total = feed.get("openSearch$totalResults", {}).get("$t")
+            if raw_total is not None and str(raw_total).isdigit():
+                total_reported = int(raw_total)
+
+        entries = feed.get("entry", [])
+        if not isinstance(entries, list) or not entries:
+            break
+
+        for entry in entries:
+            entry_id = str(entry.get("id", {}).get("$t", "")).strip()
+            title = html.unescape(str(entry.get("title", {}).get("$t", "")).strip())
+            if not entry_id or not title or entry_id in seen_ids:
+                continue
+            seen_ids.add(entry_id)
+
+            item_url = ""
+            for link in entry.get("link", []):
+                if isinstance(link, dict) and link.get("rel") == "alternate" and link.get("href"):
+                    item_url = str(link["href"]).strip()
+                    break
+            if not item_url:
+                item_url = blog_url
+
+            raw_html = str(entry.get("content", {}).get("$t") or entry.get("summary", {}).get("$t") or "")
+            excerpt = clean_text(raw_html, max_len=240)
+
+            categories: list[str] = []
+            for cat in entry.get("category", []):
+                if isinstance(cat, dict) and cat.get("term"):
+                    term = str(cat["term"]).strip()
+                    if term and term not in categories:
+                        categories.append(term)
+
+            image_url = ""
+            thumb = entry.get("media$thumbnail", {})
+            if isinstance(thumb, dict) and thumb.get("url"):
+                # Request clean 320px source before resizing down to crisp square logo
+                image_url = re.sub(r"/s\d+(-c)?/", "/s320/", str(thumb["url"]).strip())
+            if not image_url and raw_html:
+                m = IMG_SRC_RE.search(raw_html)
+                if m:
+                    image_url = valid_http_url(m.group(1), item_url)
+
+            published_at = str(entry.get("published", {}).get("$t", "")).strip()
+
+            items.append(
+                {
+                    "id": entry_id,
+                    "kind": kind,
+                    "title": title,
+                    "url": item_url,
+                    "apk_url": "",
+                    "version": "",
+                    "excerpt": excerpt,
+                    "categories": categories[:4],
+                    "image_url": image_url,
+                    "raw_html": raw_html,
+                    "published_at": published_at,
+                }
+            )
+
+        logger.info("Blogger %s page %d: %d entries (collected: %d)", feed_type, page_num, len(entries), len(items))
+        start_index += len(entries)
+        if len(entries) < page_size:
+            break
+        if total_reported is not None and len(items) >= total_reported:
+            break
+
+    return items
+
+
+def _extract_js_field(block: str, keys: tuple[str, ...]) -> str:
+    for key in keys:
+        pat = rf'(?:["\']?{re.escape(key)}["\']?\s*:\s*)(["\'])((?:\\.|(?!\1).)*)\1'
+        m = re.search(pat, block, re.IGNORECASE)
+        if m:
+            val = m.group(2).replace(r"\/", "/").strip()
+            if val and "${" not in val:
+                return html.unescape(val)
+    return ""
+
+
+def extract_embedded_apps_from_page(page_item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Extracts manually listed apps (JS objects or direct .apk links) inside a Blogger static page."""
+    raw_html = page_item.get("raw_html", "")
+    if not raw_html or (".apk" not in raw_html.lower() and "apk" not in raw_html.lower()):
         return []
 
-    posts: list[dict[str, Any]] = []
-    for entry in entries:
-        post_id = str(entry.get("id", {}).get("$t", "")).strip()
-        title = html.unescape(str(entry.get("title", {}).get("$t", "")).strip())
-        if not post_id or not title:
+    page_url = page_item["url"]
+    page_title = page_item["title"]
+    found_apps: list[dict[str, Any]] = []
+    seen_apks: set[str] = set()
+
+    # 1) Detect JS/JSON app objects inside page scripts (e.g., {name: "...", apk: "https://...apk", icon: "..."})
+    for match in JS_OBJECT_RE.finditer(raw_html):
+        block = match.group(0)
+        apk_raw = _extract_js_field(block, ("apk", "apk_url", "download", "download_url", "direct", "direct_url"))
+        apk_url = valid_http_url(apk_raw, page_url)
+        if not apk_url:
+            continue
+        # Only treat as app download if it points to .apk or release/download asset
+        if ".apk" not in apk_url.lower() and "/download" not in apk_url.lower():
+            continue
+        if apk_url in seen_apks:
             continue
 
-        # Find canonical post URL
-        post_url = ""
-        for link in entry.get("link", []):
-            if isinstance(link, dict) and link.get("rel") == "alternate" and link.get("href"):
-                post_url = str(link["href"]).strip()
-                break
-        if not post_url:
-            post_url = blog_url
+        name = _extract_js_field(block, ("name", "title", "app_name", "label"))
+        if not name or len(name) < 2:
+            continue
 
-        raw_body = (
-            entry.get("summary", {}).get("$t")
-            or entry.get("content", {}).get("$t")
-            or ""
-        )
-        excerpt = clean_excerpt(str(raw_body), max_len=260)
+        seen_apks.add(apk_url)
+        version = _extract_js_field(block, ("ver", "version", "v"))
+        category = _extract_js_field(block, ("cat", "category", "section")) or page_title
+        summary = _extract_js_field(block, ("summary", "desc", "description", "about"))
+        icon_url = valid_http_url(_extract_js_field(block, ("icon", "icon_url", "logo", "image", "img")), page_url)
 
-        categories: list[str] = []
-        for cat in entry.get("category", []):
-            if isinstance(cat, dict) and cat.get("term"):
-                term = str(cat["term"]).strip()
-                if term and term not in categories:
-                    categories.append(term)
-
-        # Extract post cover image (media$thumbnail or first <img> in content)
-        image_url = ""
-        thumb = entry.get("media$thumbnail", {})
-        if isinstance(thumb, dict) and thumb.get("url"):
-            # Upgrade Blogger's tiny /s72-c/ thumbnail to clean resolution
-            image_url = re.sub(r"/s\d+(-c)?/", "/s640/", str(thumb["url"]).strip())
-        if not image_url and raw_body:
-            m = IMG_SRC_RE.search(str(raw_body))
-            if m:
-                image_url = m.group(1).strip()
-
-        published_at = str(entry.get("published", {}).get("$t", "")).strip()
-
-        posts.append(
+        app_id = "page_app:" + hashlib.sha256(apk_url.encode("utf-8")).hexdigest()[:16]
+        found_apps.append(
             {
-                "id": post_id,
-                "title": title,
-                "url": post_url,
-                "excerpt": excerpt,
-                "categories": categories[:4],
-                "image_url": image_url,
-                "published_at": published_at,
+                "id": app_id,
+                "kind": "page_app",
+                "title": name,
+                "url": page_url,
+                "apk_url": apk_url,
+                "version": version,
+                "excerpt": clean_text(summary, 200),
+                "categories": [category],
+                "image_url": icon_url or page_item.get("image_url", ""),
+                "published_at": page_item.get("published_at", ""),
             }
         )
 
-    return posts
+    # 2) Detect direct <a href="...apk"> links inside page HTML
+    for m in APK_ANCHOR_RE.finditer(raw_html):
+        apk_url = valid_http_url(m.group(1), page_url)
+        if not apk_url or apk_url in seen_apks:
+            continue
+        seen_apks.add(apk_url)
+
+        anchor_text = clean_text(m.group(2), 90)
+        if not anchor_text or anchor_text.lower() in {"download", "apk", "تحميل", "تحميل التطبيق", "تحميل مباشر"}:
+            # Derive clean app title from filename
+            fname = Path(urlparse(apk_url).path).stem
+            anchor_text = re.sub(r"[_-]+", " ", fname).strip() or page_title
+
+        # Look near the anchor for a nearby <img> icon
+        window_start = max(0, m.start() - 600)
+        window_end = min(len(raw_html), m.end() + 200)
+        img_m = IMG_SRC_RE.search(raw_html[window_start:window_end])
+        icon_url = valid_http_url(img_m.group(1), page_url) if img_m else page_item.get("image_url", "")
+
+        app_id = "page_app:" + hashlib.sha256(apk_url.encode("utf-8")).hexdigest()[:16]
+        found_apps.append(
+            {
+                "id": app_id,
+                "kind": "page_app",
+                "title": anchor_text,
+                "url": page_url,
+                "apk_url": apk_url,
+                "version": "",
+                "excerpt": f"تطبيق متوفر داخل صفحة: {page_title}",
+                "categories": [page_title],
+                "image_url": icon_url,
+                "published_at": page_item.get("published_at", ""),
+            }
+        )
+
+    return found_apps
 
 
-def format_blog_message(post: dict[str, Any], site_name: str, channel_tag: str) -> str:
+# ==============================================================================
+# 3. SMALL SQUARE LOGO PROCESSOR & GITHUB PAGES PREVIEW CARD BUILDER
+# ==============================================================================
+class SmallLogoBuilder:
+    def __init__(
+        self,
+        previews_dir: Path,
+        pages_base_url: str,
+        icon_size: int,
+        site_name: str,
+        channel_tag: str,
+        session: requests.Session,
+    ) -> None:
+        self.previews_dir = previews_dir
+        self.icons_dir = previews_dir / "icons"
+        self.icons_dir.mkdir(parents=True, exist_ok=True)
+        self.pages_base_url = pages_base_url.rstrip("/")
+        self.icon_size = icon_size
+        self.site_name = site_name
+        self.channel_tag = channel_tag
+        self.session = session
+
+    @staticmethod
+    def _slug(item_id: str) -> str:
+        return hashlib.sha256(item_id.encode("utf-8")).hexdigest()[:16]
+
+    def _download_and_resize_logo(self, image_url: str, out_path: Path) -> bool:
+        if out_path.exists() and out_path.stat().st_size > 0:
+            return True
+        if not image_url or not image_url.startswith(("http://", "https://")):
+            return False
+
+        try:
+            resp = self.session.get(image_url, timeout=14, stream=True)
+            if resp.status_code != 200:
+                return False
+            ctype = resp.headers.get("Content-Type", "").lower().split(";")[0].strip()
+            if any(ctype.startswith(bad) for bad in BAD_CONTENT_TYPES):
+                return False
+
+            buf = io.BytesIO()
+            total = 0
+            for chunk in resp.iter_content(chunk_size=16_384):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > 8 * 1024 * 1024:
+                    return False
+                buf.write(chunk)
+            raw = buf.getvalue()
+            if len(raw) < 64:
+                return False
+            head = raw[:128].lstrip().lower()
+            if head.startswith((b"<!doctype html", b"<html", b"<svg", b"<?xml")):
+                return False
+
+            bg_rgb = ImageColor.getrgb("#F3F4F6")
+            with Image.open(io.BytesIO(raw)) as src:
+                if getattr(src, "is_animated", False):
+                    src.seek(0)
+                src = ImageOps.exif_transpose(src)
+                if src.width < 16 or src.height < 16:
+                    return False
+                rgba = src.convert("RGBA")
+                rgba.thumbnail((self.icon_size, self.icon_size), LANCZOS)
+                canvas = Image.new("RGBA", (self.icon_size, self.icon_size), (*bg_rgb, 255))
+                canvas.alpha_composite(
+                    rgba, ((self.icon_size - rgba.width) // 2, (self.icon_size - rgba.height) // 2)
+                )
+                tmp = out_path.with_suffix(".png.tmp")
+                canvas.convert("RGB").save(tmp, format="PNG", optimize=True, compress_level=9)
+                tmp.replace(out_path)
+            return True
+        except (requests.RequestException, UnidentifiedImageError, OSError, ValueError):
+            return False
+
+    def prepare_item_card(self, item: dict[str, Any]) -> tuple[str, str]:
+        """
+        Resizes the item's image to a small square logo and creates an OpenGraph
+        summary card (twitter:card=summary) so Telegram renders ONLY a small logo.
+        Returns (preview_page_url, public_icon_url).
+        """
+        slug = self._slug(item["id"])
+        icon_path = self.icons_dir / f"{slug}_{self.icon_size}.png"
+        has_logo = self._download_and_resize_logo(item.get("image_url", ""), icon_path)
+        if not has_logo:
+            return "", ""
+
+        rel_dir = self.previews_dir.as_posix().strip("/")
+        public_icon_url = f"{self.pages_base_url}/{rel_dir}/icons/{icon_path.name}"
+        html_path = self.previews_dir / f"{slug}.html"
+        preview_page_url = f"{self.pages_base_url}/{rel_dir}/{html_path.name}"
+
+        og_title = item["title"]
+        if item.get("version"):
+            og_title = f"{og_title} v{item['version'].lstrip('vV')}"
+        og_desc = item.get("excerpt") or f"{self.site_name} • {self.channel_tag}"
+        redirect_url = item.get("apk_url") or item["url"]
+        e = html.escape
+
+        html_doc = f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{e(og_title)} | {e(self.channel_tag)}</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{e(self.site_name)}">
+  <meta property="og:title" content="{e(og_title)}">
+  <meta property="og:description" content="{e(og_desc[:180])}">
+  <meta property="og:url" content="{e(preview_page_url, quote=True)}">
+  <meta property="og:image" content="{e(public_icon_url, quote=True)}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="{self.icon_size}">
+  <meta property="og:image:height" content="{self.icon_size}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{e(og_title)}">
+  <meta name="twitter:description" content="{e(og_desc[:180])}">
+  <meta name="twitter:image" content="{e(public_icon_url, quote=True)}">
+  <meta http-equiv="refresh" content="0; url={e(redirect_url, quote=True)}">
+</head>
+<body style="font-family:sans-serif;background:#0d121e;color:#f8fafc;text-align:center;padding:32px">
+  <img src="{e(public_icon_url, quote=True)}" width="{self.icon_size}" height="{self.icon_size}" alt="{e(og_title)}" style="border-radius:14px">
+  <h2>{e(og_title)}</h2>
+  <p><a href="{e(redirect_url, quote=True)}" style="color:#d4af37">الانتقال إلى الموقع</a></p>
+</body>
+</html>
+"""
+        tmp_html = html_path.with_suffix(".html.tmp")
+        tmp_html.write_text(html_doc, encoding="utf-8")
+        tmp_html.replace(html_path)
+        return preview_page_url, public_icon_url
+
+
+# ==============================================================================
+# 4. MESSAGE FORMATTING & TELEGRAM SENDER (SMALL LOGO ONLY)
+# ==============================================================================
+def format_message(item: dict[str, Any], site_name: str, channel_tag: str) -> str:
     e = html.escape
+    kind = item["kind"]
+
+    if kind == "page_app":
+        header = f"📱 <b>تطبيق من موقع {e(site_name)}</b>"
+        icon = "⚡"
+    elif kind == "page":
+        header = f"📂 <b>صفحة على موقع {e(site_name)}</b>"
+        icon = "🧭"
+    else:
+        header = f"📰 <b>مقال من موقع {e(site_name)}</b>"
+        icon = "📌"
+
     lines: list[str] = [
-        f"🆕 <b>موضوع جديد على موقع {e(site_name)}</b>",
+        header,
         "━━━━━━━━━━━━━━━━━━━━",
-        f"📌 <b>{e(post['title'])}</b>",
+        f"{icon} <b>{e(item['title'])}</b>",
     ]
 
-    if post["categories"]:
-        cats = " • ".join(e(c) for c in post["categories"])
-        lines.append(f"🏷 <b>الأقسام:</b> {cats}")
+    if item.get("version"):
+        lines.append(f"⚙️ <b>الإصدار:</b> <code>{e(item['version'])}</code>")
 
-    if post["excerpt"]:
-        lines.extend(["", f"📝 {e(post['excerpt'])}"])
+    if item.get("categories"):
+        cats = " • ".join(e(c) for c in item["categories"])
+        lines.append(f"🏷 <b>القسم:</b> {cats}")
 
-    lines.extend(
-        [
-            "",
-            f'🔗 <a href="{e(post["url"], quote=True)}">فتح الموضوع كاملاً في الموقع</a>',
-            f"\n#{re.sub(r'[^A-Za-z0-9_]', '', channel_tag)} #MDSROM",
-        ]
-    )
+    if item.get("excerpt"):
+        lines.extend(["", f"📝 {e(item['excerpt'])}"])
+
+    links: list[str] = []
+    if item.get("apk_url"):
+        links.append(f'⬇️ <a href="{e(item["apk_url"], quote=True)}">تحميل التطبيق مباشر</a>')
+    if item.get("url"):
+        label = "فتح الصفحة في الموقع" if kind in {"page", "page_app"} else "قراءة المقال كاملاً"
+        links.append(f'🌐 <a href="{e(item["url"], quote=True)}">{label}</a>')
+
+    if links:
+        lines.extend(["", "  |  ".join(links)])
+
+    lines.append(f"\n#{re.sub(r'[^A-Za-z0-9_]', '', channel_tag)} #MDSROM")
     text = "\n".join(lines)
-    return (text[:990].rstrip() + "…") if len(text) > 1000 else text
+    return (text[:3900].rstrip() + "…") if len(text) > 3950 else text
 
 
-def send_telegram_post(
+def build_keyboard(item: dict[str, Any]) -> dict[str, Any]:
+    buttons: list[dict[str, str]] = []
+    if item.get("apk_url"):
+        buttons.append({"text": "⬇️ تحميل التطبيق", "url": item["apk_url"]})
+    if item.get("url"):
+        btn_label = "🌐 فتح الصفحة" if item["kind"] in {"page", "page_app"} else "🌐 فتح المقال في الموقع"
+        buttons.append({"text": btn_label, "url": item["url"]})
+    return {"inline_keyboard": [buttons]} if buttons else {"inline_keyboard": []}
+
+
+def wait_for_pages_urls(
+    session: requests.Session, urls: list[str], max_wait: int, logger: logging.Logger
+) -> bool:
+    targets = [u for u in urls if u.startswith(("http://", "https://"))]
+    if not targets:
+        return True
+    deadline = time.monotonic() + max_wait
+    attempt = 0
+    while time.monotonic() < deadline:
+        attempt += 1
+        ready = True
+        for u in targets:
+            try:
+                r = session.get(u, timeout=10, headers={"Cache-Control": "no-cache"})
+                if r.status_code != 200:
+                    ready = False
+                    break
+            except requests.RequestException:
+                ready = False
+                break
+        if ready:
+            logger.info("GitHub Pages small-logo previews are LIVE (attempt %d).", attempt)
+            return True
+        logger.info("Waiting for GitHub Pages deployment (attempt %d)...", attempt)
+        time.sleep(5)
+    logger.warning("Timed out waiting %ds for GitHub Pages previews.", max_wait)
+    return False
+
+
+def send_small_logo_post(
     bot_token: str,
     channel_id: str,
-    post: dict[str, Any],
+    item: dict[str, Any],
     html_text: str,
-    post_style: str,
+    preview_page_url: str,
+    pages_ready: bool,
     session: requests.Session,
 ) -> int | None:
-    api_base = f"https://api.telegram.org/bot{bot_token}"
-    keyboard = {
-        "inline_keyboard": [
-            [{"text": "🌐 فتح الموضوع في الموقع", "url": post["url"]}]
-        ]
-    }
+    """Always uses sendMessage + prefer_small_media=True so images appear as small logos only."""
+    api_url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    chosen_preview_url = (
+        preview_page_url
+        if (preview_page_url and pages_ready)
+        else (item["url"] if item.get("url") else "")
+    )
 
-    def _post(method: str, payload: dict[str, Any]) -> dict[str, Any]:
-        url = f"{api_base}/{method}"
-        for attempt in range(1, 4):
-            resp = session.post(url, json=payload, timeout=20)
-            body = resp.json()
-            if body.get("ok"):
-                return body
-            if body.get("error_code") == 429:
-                wait_s = min(int(body.get("parameters", {}).get("retry_after", 5)) + 1, 60)
-                time.sleep(wait_s)
-                continue
-            if attempt == 3:
-                raise RuntimeError(f"Telegram {method} error {body.get('error_code')}: {body.get('description')}")
-            time.sleep(2 * attempt)
-        raise RuntimeError(f"Telegram {method} failed.")
-
-    # Photo cover style (if selected and image exists)
-    if post_style == "photo_post" and post["image_url"].startswith(("http://", "https://")):
-        try:
-            res = _post(
-                "sendPhoto",
-                {
-                    "chat_id": channel_id,
-                    "photo": post["image_url"],
-                    "caption": html_text,
-                    "parse_mode": "HTML",
-                    "reply_markup": keyboard,
-                },
-            )
-            return res.get("result", {}).get("message_id")
-        except RuntimeError:
-            pass  # Fall back safely to link_preview message
-
-    # Compact link preview style (default: small media thumbnail next to link & title)
-    res = _post(
-        "sendMessage",
-        {
-            "chat_id": channel_id,
-            "text": html_text,
-            "parse_mode": "HTML",
-            "link_preview_options": {
+    payload: dict[str, Any] = {
+        "chat_id": channel_id,
+        "text": html_text,
+        "parse_mode": "HTML",
+        "link_preview_options": (
+            {
                 "is_disabled": False,
-                "url": post["url"],
+                "url": chosen_preview_url,
                 "prefer_small_media": True,
                 "show_above_text": True,
-            },
-            "reply_markup": keyboard,
-        },
-    )
-    return res.get("result", {}).get("message_id")
+            }
+            if chosen_preview_url
+            else {"is_disabled": True}
+        ),
+    }
+    kb = build_keyboard(item)
+    if kb["inline_keyboard"]:
+        payload["reply_markup"] = kb
+
+    for attempt in range(1, 4):
+        resp = session.post(api_url, json=payload, timeout=20)
+        body = resp.json()
+        if body.get("ok"):
+            return body.get("result", {}).get("message_id")
+        if body.get("error_code") == 429:
+            wait_s = min(int(body.get("parameters", {}).get("retry_after", 5)) + 1, 60)
+            logging.getLogger("mdsrom.blog_sync").warning("Telegram 429 rate limit; sleeping %ds.", wait_s)
+            time.sleep(wait_s)
+            continue
+        if attempt == 3:
+            raise RuntimeError(f"Telegram API error {body.get('error_code')}: {body.get('description')}")
+        time.sleep(2 * attempt)
+    raise RuntimeError("Telegram sendMessage failed.")
 
 
+# ==============================================================================
+# 5. MAIN ENTRYPOINT
+# ==============================================================================
 def main() -> int:
+    parser = argparse.ArgumentParser(description="MDSROM Blogger Full Sync (Small Logo Only)")
+    parser.add_argument("--prepare-only", action="store_true", help="Build small-logo preview pages only")
+    args = parser.parse_args()
+
     blog_url = os.getenv("BLOG_URL", "https://majeedalgwdi.blogspot.com").strip()
+    pages_base_url = os.getenv("PAGES_BASE_URL", "https://majeed2005930.github.io/mdsrom-apps").strip()
     site_name = os.getenv("SITE_NAME", "MDSROM Global Hub").strip()
     channel_tag = os.getenv("CHANNEL_TAG", "MAJEEDSOFT").strip()
     bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     channel_id = os.getenv("TELEGRAM_CHANNEL_ID", "").strip()
     mode = os.getenv("SYNC_MODE", "live").strip().lower()
-    post_style = os.getenv("POST_STYLE", "link_preview").strip().lower()
-    first_run_count = max(0, int(os.getenv("FIRST_RUN_PUBLISH_COUNT", "1").strip() or "1"))
-    max_results = max(5, int(os.getenv("MAX_FEED_RESULTS", "25").strip() or "25"))
+    include_pages = _env_bool("INCLUDE_PAGES", True)
+    include_page_apps = _env_bool("INCLUDE_PAGE_APPS", True)
+    publish_old_posts = _env_bool("PUBLISH_OLD_POSTS", True)
+    batch_size = _env_int("BATCH_SIZE", 50, minimum=1)
+    icon_size = _env_int("ICON_SIZE", 96, minimum=48)
+    if icon_size not in (64, 72, 96, 128):
+        icon_size = 96
+    delay_seconds = _env_float("DELAY_SECONDS", 3.5, minimum=1.0)
+    pages_wait_seconds = _env_int("PAGES_WAIT_SECONDS", 150, minimum=15)
     state_file = Path(os.getenv("BLOG_STATE_FILE", "blog_state.json"))
+    previews_dir = Path(os.getenv("BLOG_PREVIEWS_DIR", "blog_previews"))
 
     logger = setup_logging(bot_token)
-    if mode == "live" and (not bot_token or not channel_id):
+    if mode == "live" and not args.prepare_only and (not bot_token or not channel_id):
         raise SystemExit("ERROR: TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID must be set in Secrets.")
 
     session = build_session()
     state = load_state(state_file)
+    published_map: dict[str, Any] = state["published_posts"]
 
-    posts = fetch_blogger_posts(blog_url, max_results=max_results, session=session)
-    logger.info("Fetched %d posts from %s", len(posts), blog_url)
-    if not posts:
-        save_state(state_file, state)
-        return 0
+    # 1) Fetch Posts, Static Pages, and Apps embedded inside Static Pages
+    posts = fetch_blogger_feed(blog_url, "posts", session, logger)
+    pages = fetch_blogger_feed(blog_url, "pages", session, logger) if include_pages else []
+    page_apps: list[dict[str, Any]] = []
+    if include_page_apps and pages:
+        for pg in pages:
+            extracted = extract_embedded_apps_from_page(pg)
+            if extracted:
+                logger.info("Extracted %d embedded app(s) from page '%s'.", len(extracted), pg["title"])
+                page_apps.extend(extracted)
 
-    # First-run protection: avoid flooding channel with all old blog posts at once
-    if not state.get("initialized"):
-        logger.info(
-            "First run detected: seeding older posts and publishing only the newest %d post(s).",
-            first_run_count,
-        )
-        posts_to_publish = posts[:first_run_count]
-        posts_to_seed = posts[first_run_count:]
-        for old_post in posts_to_seed:
-            state["published_posts"][old_post["id"]] = {
-                "title": old_post["title"],
-                "url": old_post["url"],
-                "seeded": True,
-                "recorded_at": utc_now_iso(),
-            }
-        state["initialized"] = True
-        if mode == "live":
-            save_state(state_file, state)
-    else:
-        posts_to_publish = [p for p in posts if p["id"] not in state["published_posts"]]
+    # Combine chronologically (oldest -> newest): posts, then static pages, then page apps
+    all_items = list(reversed(posts)) + list(reversed(pages)) + page_apps
+    logger.info(
+        "Collected site items -> Posts: %d | Pages: %d | Page Apps: %d | Total: %d",
+        len(posts),
+        len(pages),
+        len(page_apps),
+        len(all_items),
+    )
 
-    if not posts_to_publish:
-        logger.info("No new blog posts found since last check.")
-        if mode == "live":
+    if not all_items:
+        if mode == "live" and not args.prepare_only:
             save_state(state_file, state)
         return 0
 
-    # Publish oldest-to-newest so channel order matches site order
+    def _is_already_published(item_id: str) -> bool:
+        entry = published_map.get(item_id)
+        if not isinstance(entry, dict):
+            return False
+        if publish_old_posts and entry.get("seeded") is True:
+            return False
+        return True
+
+    pending = [it for it in all_items if not _is_already_published(it["id"])]
+    total_pending = len(pending)
+    if not pending:
+        logger.info("All %d site items are already published. Nothing pending.", len(all_items))
+        if mode == "live" and not args.prepare_only:
+            save_state(state_file, state)
+        return 0
+
+    batch = pending[:batch_size]
+    logo_builder = SmallLogoBuilder(previews_dir, pages_base_url, icon_size, site_name, channel_tag, session)
+
+    prepared: list[tuple[dict[str, Any], str, str]] = []
+    logos_ready = 0
+    for it in batch:
+        preview_url, icon_url = logo_builder.prepare_item_card(it)
+        if preview_url:
+            logos_ready += 1
+        prepared.append((it, preview_url, icon_url))
+
+    if args.prepare_only:
+        logger.info("Prepare-only complete: built %d small-logo preview card(s) for batch of %d.", logos_ready, len(batch))
+        return 0
+
+    pages_ready = True
+    if mode == "live":
+        probe_urls: list[str] = []
+        for _, p_url, i_url in reversed(prepared):
+            if p_url and i_url:
+                probe_urls = [p_url, i_url]
+                break
+        if probe_urls:
+            pages_ready = wait_for_pages_urls(session, probe_urls, pages_wait_seconds, logger)
+
     published_now = 0
-    for post in reversed(posts_to_publish):
-        html_text = format_blog_message(post, site_name, channel_tag)
+    failed_now = 0
+
+    for idx, (item, preview_url, _) in enumerate(prepared, start=1):
+        html_text = format_message(item, site_name, channel_tag)
         if mode == "test":
-            logger.info("[TEST MODE] Would publish: %s (%s)", post["title"], post["url"])
+            logger.info(
+                "[TEST %d/%d] (%s) %s | small_logo=%s",
+                idx,
+                len(prepared),
+                item["kind"],
+                item["title"],
+                bool(preview_url),
+            )
             published_now += 1
             continue
 
         try:
-            msg_id = send_telegram_post(bot_token, channel_id, post, html_text, post_style, session)
-            state["published_posts"][post["id"]] = {
-                "title": post["title"],
-                "url": post["url"],
+            msg_id = send_small_logo_post(
+                bot_token, channel_id, item, html_text, preview_url, pages_ready, session
+            )
+            published_map[item["id"]] = {
+                "kind": item["kind"],
+                "title": item["title"],
+                "url": item["url"],
+                "apk_url": item.get("apk_url", ""),
                 "message_id": msg_id,
+                "has_small_logo": bool(preview_url),
                 "published_at": utc_now_iso(),
             }
+            state["initialized"] = True
             save_state(state_file, state)
             published_now += 1
-            logger.info("Published new site post to Telegram: %s (msg_id=%s)", post["title"], msg_id)
-            time.sleep(3)
+            logger.info("[%d/%d] Published (%s): %s (msg_id=%s)", idx, len(prepared), item["kind"], item["title"], msg_id)
+            if idx < len(prepared):
+                time.sleep(delay_seconds)
         except Exception as exc:  # noqa: BLE001
-            logger.error("Failed publishing '%s': %s", post["title"], exc)
+            failed_now += 1
+            logger.error("[%d/%d] Failed '%s': %s", idx, len(prepared), item["title"], exc)
 
-    logger.info("Blog sync finished. Newly published: %d | Total tracked: %d", published_now, len(state["published_posts"]))
+    remaining = max(0, total_pending - published_now)
+    print(
+        f"""
+============================================================
+    MDSROM WEBSITE -> TELEGRAM FULL SYNC REPORT
+============================================================
+Posts Found        : {len(posts)}
+Static Pages Found : {len(pages)}
+Page Apps Found    : {len(page_apps)}
+Small Logos Built  : {logos_ready} ({icon_size}x{icon_size}px)
+Published This Run : {published_now}
+Failed This Run    : {failed_now}
+Remaining Pending  : {remaining}
+============================================================
+"""
+    )
     return 0
 
 
