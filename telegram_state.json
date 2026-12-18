@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-18T00:45:36+00:00",
+  "last_updated": "2026-12-18T06:47:03+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -3043,6 +3043,94 @@
       "display_mode": "compact_card",
       "last_was_update": false,
       "published_at": "2026-12-18T00:45:36+00:00"
+    },
+    "moe.shizuku.privileged.api": {
+      "name": "Shizuku",
+      "version": "13.6.0",
+      "message_id": 379,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:46:31+00:00"
+    },
+    "com.topjohnwu.magisk": {
+      "name": "Magisk",
+      "version": "31.1",
+      "message_id": 380,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:46:37+00:00"
+    },
+    "com.aurora.store": {
+      "name": "Aurora Store",
+      "version": "4.2.3",
+      "message_id": 381,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:46:41+00:00"
+    },
+    "dev.imranr.obtainium": {
+      "name": "Obtainium",
+      "version": "1.7.6",
+      "message_id": 382,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:46:45+00:00"
+    },
+    "org.zwanoo.android.speedtest": {
+      "name": "Speedtest by Ookla",
+      "version": "7.1.6",
+      "message_id": 383,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:46:49+00:00"
+    },
+    "com.cpuid.cpu_z": {
+      "name": "CPU-Z",
+      "version": "1.60",
+      "message_id": 384,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:46:54+00:00"
+    },
+    "com.quran.labs.androidquran": {
+      "name": "Quran for Android",
+      "version": "3.6.3",
+      "message_id": 385,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:46:58+00:00"
+    },
+    "com.roblox.client": {
+      "name": "Roblox",
+      "version": "2.748.1527",
+      "message_id": 386,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T06:47:03+00:00"
     }
   },
   "failed": {}
