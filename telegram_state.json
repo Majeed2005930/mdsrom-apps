@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-17T23:21:20+00:00",
+  "last_updated": "2026-12-18T00:45:36+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2878,6 +2878,171 @@
       "display_mode": "apk_direct",
       "last_was_update": false,
       "published_at": "2026-12-17T23:21:20+00:00"
+    },
+    "app.hiddify.com": {
+      "name": "Hiddify",
+      "version": "5.9.15",
+      "message_id": 364,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:44:42+00:00"
+    },
+    "com.v2ray.ang": {
+      "name": "v2rayNG",
+      "version": "2.3.15",
+      "message_id": 365,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:44:46+00:00"
+    },
+    "moe.nb4a": {
+      "name": "NekoBox for Android",
+      "version": "1.4.2",
+      "message_id": 366,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:44:49+00:00"
+    },
+    "com.psiphon3": {
+      "name": "Psiphon Pro",
+      "version": "91",
+      "message_id": 367,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:44:53+00:00"
+    },
+    "ch.protonvpn.android": {
+      "name": "Proton VPN",
+      "version": "5.19.78.1",
+      "message_id": 368,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:44:57+00:00"
+    },
+    "com.adguard.android": {
+      "name": "AdGuard",
+      "version": "3.1.0",
+      "message_id": 369,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:01+00:00"
+    },
+    "com.deepseek.chat": {
+      "name": "DeepSeek",
+      "version": "2.10.2",
+      "message_id": 370,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:05+00:00"
+    },
+    "ru.zdevs.zarchiver": {
+      "name": "ZArchiver",
+      "version": "1.0.10",
+      "message_id": 371,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:09+00:00"
+    },
+    "com.rarlab.rar": {
+      "name": "RAR",
+      "version": "7.23.build134",
+      "message_id": 372,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:12+00:00"
+    },
+    "com.lenovo.anyshare.gps": {
+      "name": "SHAREit",
+      "version": "6.33.48_AM",
+      "message_id": 373,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:16+00:00"
+    },
+    "org.localsend.localsend_app": {
+      "name": "LocalSend",
+      "version": "1.19.1",
+      "message_id": 374,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:20+00:00"
+    },
+    "com.intsig.camscanner": {
+      "name": "CamScanner",
+      "version": "5.10.6.20190522",
+      "message_id": 375,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:24+00:00"
+    },
+    "cn.wps.moffice_eng": {
+      "name": "WPS Office",
+      "version": "26.12.1",
+      "message_id": 376,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:28+00:00"
+    },
+    "com.google.android.apps.translate": {
+      "name": "Google Translate",
+      "version": "10.47.83.1045337667.6-release",
+      "message_id": 377,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:32+00:00"
+    },
+    "com.termux": {
+      "name": "Termux",
+      "version": "0.118.3",
+      "message_id": 378,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-18T00:45:36+00:00"
     }
   },
   "failed": {}
