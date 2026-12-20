@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-19T00:44:36+00:00",
+  "last_updated": "2026-12-20T18:41:29+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -3142,6 +3142,17 @@
       "display_mode": "compact_card",
       "last_was_update": false,
       "published_at": "2026-12-19T00:44:36+00:00"
+    },
+    "com.wireguard.android": {
+      "name": "WireGuard",
+      "version": "1.0.20260102",
+      "message_id": 389,
+      "has_icon": true,
+      "logo_source": "official",
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": false,
+      "published_at": "2026-12-20T18:41:29+00:00"
     }
   },
   "failed": {}
