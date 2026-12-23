@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-23T06:53:03+00:00",
+  "last_updated": "2026-12-23T12:48:20+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2614,13 +2614,14 @@
     },
     "com.snapchat.android": {
       "name": "Snapchat",
-      "version": "10.22.7.0 Beta",
-      "message_id": 327,
+      "version": "14.37.0.56",
+      "message_id": 392,
       "has_icon": true,
+      "logo_source": "official",
       "apk_uploaded": false,
-      "display_mode": "apk_direct",
-      "last_was_update": false,
-      "published_at": "2026-12-17T22:24:53+00:00"
+      "display_mode": "compact_card",
+      "last_was_update": true,
+      "published_at": "2026-12-23T12:48:20+00:00"
     },
     "com.twitter.android": {
       "name": "X (Twitter)",
