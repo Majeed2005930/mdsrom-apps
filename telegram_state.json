@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-23T12:48:20+00:00",
+  "last_updated": "2026-12-23T18:42:24+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2816,14 +2816,14 @@
     },
     "net.mbc.shahid": {
       "name": "Shahid",
-      "version": "8.14.0",
-      "message_id": 358,
+      "version": "8.15.0",
+      "message_id": 393,
       "has_icon": true,
       "logo_source": "official",
       "apk_uploaded": false,
-      "display_mode": "apk_direct",
-      "last_was_update": false,
-      "published_at": "2026-12-17T23:20:39+00:00"
+      "display_mode": "compact_card",
+      "last_was_update": true,
+      "published_at": "2026-12-23T18:42:24+00:00"
     },
     "com.lemon.lvoverseas": {
       "name": "CapCut",
