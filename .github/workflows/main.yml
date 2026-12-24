@@ -1,34 +1,18 @@
-name: Auto Sync MDSROM Apps
+
+name: MDSROM Manual Apps Library
 
 on:
-  schedule:
-    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  status:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Run sync script
-        run: python update.py
-
-      - name: Commit and push apps.json
+      - name: Confirm manual apps mode
         run: |
-          git config user.name "MDSROM Bot"
-          git config user.email "bot@mdsrom.local"
-          git add apps.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Auto update APKs"
-            git push
-          fi
+          echo "MDSROM Manual Apps Library"
+          echo "Automatic F-Droid imports are disabled."
+          echo "Only manually added applications will be published."
