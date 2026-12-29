@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-27T00:42:35+00:00",
+  "last_updated": "2026-12-29T07:08:55+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -3014,14 +3014,14 @@
     },
     "cn.wps.moffice_eng": {
       "name": "WPS Office",
-      "version": "26.12.1",
-      "message_id": 376,
+      "version": "26.12.2",
+      "message_id": 397,
       "has_icon": true,
       "logo_source": "official",
       "apk_uploaded": false,
       "display_mode": "compact_card",
-      "last_was_update": false,
-      "published_at": "2026-12-18T00:45:28+00:00"
+      "last_was_update": true,
+      "published_at": "2026-12-29T07:08:55+00:00"
     },
     "com.google.android.apps.translate": {
       "name": "Google Translate",
