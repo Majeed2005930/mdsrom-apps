@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-29T07:08:55+00:00",
+  "last_updated": "2026-12-31T00:42:25+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2750,14 +2750,14 @@
     },
     "org.schabi.newpipe": {
       "name": "NewPipe",
-      "version": "0.29.3",
-      "message_id": 352,
+      "version": "0.29.4",
+      "message_id": 398,
       "has_icon": true,
       "logo_source": "official",
-      "apk_uploaded": true,
-      "display_mode": "apk_direct",
-      "last_was_update": false,
-      "published_at": "2026-12-17T23:20:06+00:00"
+      "apk_uploaded": false,
+      "display_mode": "compact_card",
+      "last_was_update": true,
+      "published_at": "2026-12-31T00:42:25+00:00"
     },
     "com.github.libretube": {
       "name": "LibreTube",
