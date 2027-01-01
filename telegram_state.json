@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2027-01-01T05:47:46+00:00",
+  "last_updated": "2027-01-01T14:40:06+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2543,13 +2543,14 @@
     },
     "com.whatsapp": {
       "name": "WhatsApp Messenger",
-      "version": "2.26.49.1",
-      "message_id": 320,
+      "version": "2.23.8.78",
+      "message_id": 400,
       "has_icon": true,
+      "logo_source": "official",
       "apk_uploaded": false,
-      "display_mode": "apk_direct",
-      "last_was_update": false,
-      "published_at": "2026-12-17T22:24:22+00:00"
+      "display_mode": "compact_card",
+      "last_was_update": true,
+      "published_at": "2027-01-01T14:39:59+00:00"
     },
     "com.whatsapp.w4b": {
       "name": "WhatsApp Business",
@@ -2573,13 +2574,14 @@
     },
     "com.facebook.katana": {
       "name": "Facebook",
-      "version": "573.0.0.37.74",
-      "message_id": 323,
+      "version": "549.0.0.61.62",
+      "message_id": 401,
       "has_icon": true,
+      "logo_source": "official",
       "apk_uploaded": false,
-      "display_mode": "apk_direct",
-      "last_was_update": false,
-      "published_at": "2026-12-17T22:24:36+00:00"
+      "display_mode": "compact_card",
+      "last_was_update": true,
+      "published_at": "2027-01-01T14:40:02+00:00"
     },
     "com.facebook.lite": {
       "name": "Facebook Lite",
@@ -2625,13 +2627,14 @@
     },
     "com.twitter.android": {
       "name": "X (Twitter)",
-      "version": "12.43.0-prod.01",
-      "message_id": 328,
+      "version": "100.0.0",
+      "message_id": 402,
       "has_icon": true,
+      "logo_source": "official",
       "apk_uploaded": false,
-      "display_mode": "apk_direct",
-      "last_was_update": false,
-      "published_at": "2026-12-17T22:24:57+00:00"
+      "display_mode": "compact_card",
+      "last_was_update": true,
+      "published_at": "2027-01-01T14:40:06+00:00"
     },
     "com.imo.android.imoim": {
       "name": "imo",
