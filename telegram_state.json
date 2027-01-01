@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2026-12-31T00:42:25+00:00",
+  "last_updated": "2027-01-01T05:47:46+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2882,14 +2882,14 @@
     },
     "app.hiddify.com": {
       "name": "Hiddify",
-      "version": "5.9.15",
-      "message_id": 364,
+      "version": "6.4.0",
+      "message_id": 399,
       "has_icon": true,
       "logo_source": "official",
       "apk_uploaded": false,
       "display_mode": "compact_card",
-      "last_was_update": false,
-      "published_at": "2026-12-18T00:44:42+00:00"
+      "last_was_update": true,
+      "published_at": "2027-01-01T05:47:46+00:00"
     },
     "com.v2ray.ang": {
       "name": "v2rayNG",
