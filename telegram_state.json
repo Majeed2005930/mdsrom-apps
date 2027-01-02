@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2027-01-01T14:40:06+00:00",
+  "last_updated": "2027-01-02T05:15:45+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -2574,14 +2574,14 @@
     },
     "com.facebook.katana": {
       "name": "Facebook",
-      "version": "549.0.0.61.62",
-      "message_id": 401,
+      "version": "571.0.0.44.73",
+      "message_id": 403,
       "has_icon": true,
       "logo_source": "official",
       "apk_uploaded": false,
       "display_mode": "compact_card",
       "last_was_update": true,
-      "published_at": "2027-01-01T14:40:02+00:00"
+      "published_at": "2027-01-02T05:15:41+00:00"
     },
     "com.facebook.lite": {
       "name": "Facebook Lite",
@@ -2885,14 +2885,14 @@
     },
     "app.hiddify.com": {
       "name": "Hiddify",
-      "version": "6.4.0",
-      "message_id": 399,
+      "version": "6.5.0",
+      "message_id": 404,
       "has_icon": true,
       "logo_source": "official",
       "apk_uploaded": false,
       "display_mode": "compact_card",
       "last_was_update": true,
-      "published_at": "2027-01-01T05:47:46+00:00"
+      "published_at": "2027-01-02T05:15:45+00:00"
     },
     "com.v2ray.ang": {
       "name": "v2rayNG",
