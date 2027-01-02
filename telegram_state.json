@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_updated": "2027-01-02T05:15:45+00:00",
+  "last_updated": "2027-01-02T13:13:49+00:00",
   "published": {
     "com.dasp.worldcup2026": {
       "migrated": true
@@ -3138,14 +3138,14 @@
     },
     "com.discord": {
       "name": "Discord",
-      "version": "1.6.8",
-      "message_id": 394,
+      "version": "9.8.8-hotfix",
+      "message_id": 405,
       "has_icon": true,
       "logo_source": "official",
       "apk_uploaded": false,
       "display_mode": "compact_card",
       "last_was_update": true,
-      "published_at": "2026-12-25T00:45:40+00:00"
+      "published_at": "2027-01-02T13:13:49+00:00"
     },
     "com.wireguard.android": {
       "name": "WireGuard",
